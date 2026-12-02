@@ -25,6 +25,7 @@ export interface PanelSettings {
   open_last_session: boolean;
   show_path: boolean;
   source_highlight: boolean;
+  diagram_engine: string;
   list_marker: string;
   editor_font: string;
   editor_font_size: number;
@@ -113,6 +114,16 @@ const SECTIONS: Section[] = [
       },
       { key: "show_path", kind: "checkbox", label: "settings.showPath" },
       { key: "source_highlight", kind: "checkbox", label: "settings.sourceHighlight" },
+      {
+        key: "diagram_engine",
+        kind: "select",
+        label: "settings.diagramEngine",
+        hint: "settings.diagramEngine.hint",
+        options: [
+          { value: "pele", label: "settings.diagramEngine.pele" },
+          { value: "mermaid", label: "settings.diagramEngine.mermaid" },
+        ],
+      },
     ],
   },
   {

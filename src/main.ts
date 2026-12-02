@@ -5,6 +5,7 @@ import { open, save, ask, message } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 import { Editor } from "./editor";
+import { isBareMermaid, wrapBareMermaid, unwrapBareMermaid, setDiagramEngine, type DiagramEngine } from "./mermaid";
 import { TabBar, baseName, type Tab } from "./tabs";
 import { attachSourceHighlight } from "./source-highlight";
 import {
@@ -58,6 +59,8 @@ interface Settings {
   /** Show the full file path (not just the name) in the editor header. */
   show_path: boolean;
   source_highlight: boolean;
+  /** Engine for ```mermaid blocks: "pele" (falls back to Mermaid on failure) | "mermaid". */
+  diagram_engine: DiagramEngine;
   /** Reopen the previous session's tabs on startup. */
   open_last_session: boolean;
   /** Keep the tab bar visible even when only one file is open. */
@@ -301,6 +304,31 @@ function markDirtyFromView(): void {
   // No persist here: editing text changes nothing in settings.toml.
 }
 
+/** Take over the diagram engine from the settings and draw the open document's diagrams again. */
+function applyDiagramEngine(): void {
+  setDiagramEngine(settings.diagram_engine);
+  if (sourceMode || !/^\s*```\s*mermaid/im.test(editor.getMarkdown())) return;
+  switching = true;
+  void editor.reload().then(() => {
+    applyDirection(tabBar.active?.direction ?? "ltr");
+    editor.setSpellcheck(settings.spellcheck);
+    switching = false;
+  });
+}
+
+// Files that hold only a bare diagram (Pele.md, *.mmd) are shown as one ```mermaid block and written back without the fence.
+const bareMermaidPaths = new Set<string>();
+
+function loadedText(path: string, text: string): string {
+  const ext = path.split(".").pop()?.toLowerCase();
+  if (ext === "mmd" || ext === "mermaid" || isBareMermaid(text)) {
+    bareMermaidPaths.add(path);
+    return wrapBareMermaid(text);
+  }
+  bareMermaidPaths.delete(path);
+  return text;
+}
+
 async function fileReadable(path: string): Promise<boolean> {
   try {
     await invoke<string>("read_document", { path });
@@ -375,6 +403,9 @@ settingsPanel.onChange = (key: SettingKey, value) => {
       break;
     case "source_highlight":
       sourceHl.setEnabled(settings.source_highlight);
+      break;
+    case "diagram_engine":
+      applyDiagramEngine();
       break;
     case "always_show_tabbar":
       tabBar.setAlwaysShow(settings.always_show_tabbar);
@@ -476,7 +507,7 @@ async function openPath(path: string): Promise<void> {
 
   let text: string;
   try {
-    text = await invoke<string>("read_document", { path });
+    text = loadedText(path, await invoke<string>("read_document", { path }));
   } catch (e) {
     await message(String(e), { title: "Mowl", kind: "error" });
     return;
@@ -509,7 +540,7 @@ async function openDialog(): Promise<void> {
   const picked = await open({
     multiple: false,
     directory: false,
-    filters: [{ name: "Markdown", extensions: ["md", "markdown", "mdx", "txt"] }],
+    filters: [{ name: "Markdown", extensions: ["md", "markdown", "mdx", "txt", "mmd", "mermaid"] }],
   });
   if (typeof picked === "string") await openPath(picked);
 }
@@ -523,10 +554,13 @@ async function saveDoc(): Promise<boolean> {
   let written: string;
   try {
     // The backend beautifies GFM tables and returns the text it wrote.
+    const bare = bareMermaidPaths.has(tab.path) ? unwrapBareMermaid(md) : null;
+    if (bareMermaidPaths.has(tab.path) && bare === null) bareMermaidPaths.delete(tab.path); // more than the diagram now: a normal Markdown file
     written = await invoke<string>("write_document", {
       path: tab.path,
-      contents: md,
+      contents: bare ?? md,
     });
+    if (bare !== null) written = md; // the editor keeps showing the fenced block
   } catch (e) {
     await message(String(e), { title: "Mowl", kind: "error" });
     return false;
@@ -1175,7 +1209,7 @@ async function restoreTabs(): Promise<void> {
   }
 
   for (const { path, dir } of readable) {
-    const text = await invoke<string>("read_document", { path });
+    const text = loadedText(path, await invoke<string>("read_document", { path }));
     tabBar.add(path, text, false, dir ?? detectDirection(text));
   }
   const idx = Math.min(Math.max(settings.active_tab ?? 0, 0), readable.length - 1);
@@ -1199,6 +1233,7 @@ async function bootstrap(): Promise<void> {
     .catch(() => {});
   applyAppearance();
   sourceHl.setEnabled(settings.source_highlight ?? true);
+  setDiagramEngine(settings.diagram_engine);
   settingsPanel.setThemes(await loadColourThemes());
   applyThemeSetting();
   editor.setListMarker(settings.list_marker);
@@ -1230,6 +1265,10 @@ async function bootstrap(): Promise<void> {
     settings.show_path = ext.show_path;
     settings.source_highlight = ext.source_highlight;
     sourceHl.setEnabled(settings.source_highlight);
+    if (ext.diagram_engine !== settings.diagram_engine) {
+      settings.diagram_engine = ext.diagram_engine;
+      applyDiagramEngine();
+    }
     settings.open_last_session = ext.open_last_session;
     settings.always_show_tabbar = ext.always_show_tabbar;
     settings.print_page_numbers = ext.print_page_numbers;

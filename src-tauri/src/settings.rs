@@ -95,6 +95,8 @@ pub struct Settings {
     pub show_path: bool,
     /// Colour Markdown syntax in the source view.
     pub source_highlight: bool,
+    /// Engine that draws mermaid code blocks: "pele" (small and fast; falls back to Mermaid when it cannot draw a diagram) | "mermaid".
+    pub diagram_engine: String,
     /// Reopen the previous session's tabs on startup.
     pub open_last_session: bool,
     /// Keep the tab bar visible even when only one file is open.
@@ -139,6 +141,7 @@ impl Default for Settings {
             list_marker: "*".to_string(),
             show_path: false,
             source_highlight: true,
+            diagram_engine: "pele".to_string(),
             open_last_session: true,
             always_show_tabbar: false,
             print_page_numbers: true,

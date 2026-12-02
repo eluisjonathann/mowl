@@ -876,6 +876,19 @@ body.mowl-file-drag::after {
   word-break: break-all;
 }
 
+/* Pele diagrams take their colours from the editor theme (no redraw needed after a theme change) */
+.pele {
+  --pele-bg: var(--bg);
+  --pele-fg: var(--fg);
+  --pele-muted: var(--bar-fg);
+  --pele-line: var(--bar-fg);
+  --pele-surface: var(--bar-bg);
+  --pele-surface-alt: var(--hover);
+  --pele-border: var(--border);
+  --pele-accent: var(--accent, #4a7dff);
+  --pele-font: inherit;
+}
+
 /* Mermaid diagrams below ```mermaid code blocks */
 .milkdown .milkdown-code-block .preview svg {
   display: block;

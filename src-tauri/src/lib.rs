@@ -36,7 +36,7 @@ fn is_markdown_file(arg: &str) -> bool {
                 .and_then(|e| e.to_str())
                 .map(str::to_ascii_lowercase)
                 .as_deref(),
-            Some("md") | Some("markdown") | Some("mdx") | Some("txt")
+            Some("md") | Some("markdown") | Some("mdx") | Some("txt") | Some("mmd") | Some("mermaid")
         )
 }
 

@@ -250,6 +250,7 @@ quit_on_escape = false      # press Esc to quit
 list_marker = "*"           # bullet-list marker on save: * | - | +
 show_path = false           # show the full file path in the title bar, not just the name
 source_highlight = true     # colour Markdown syntax in the source view
+diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermaid
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages

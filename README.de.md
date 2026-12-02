@@ -119,7 +119,7 @@ getippte Tabellen werden in der gespeicherten `.md`‑Datei automatisch
 ### 🧮 Formeln & 💻 Code
 
 - **KaTeX**‑Formeln, inline (`$…$`) und abgesetzt (`$$…$$`)
-- **Mermaid**‑Diagramme (Flussdiagramme und mehr) in ```` ```mermaid ````‑Codeblöcken, direkt unter dem Code gezeichnet
+- **Mermaid**‑Diagramme (Flussdiagramme und mehr) in ```` ```mermaid ````‑Codeblöcken, direkt unter dem Code mit der kleinen, schnellen [Pele](https://pele.run)‑Engine gezeichnet (für alles, was Pele nicht zeichnen kann, springt die Mermaid‑Bibliothek ein; die Engine wählst du in den Einstellungen); eine Datei, die nur ein Diagramm enthält (auch `.mmd`), öffnet sich als dieses Diagramm
 - Syntaxhervorgehobene **Codeblöcke** mit Spracherkennung
 
 Dazu der Rest von GFM: Aufgabenlisten, Fußnoten, Durchstreichen, Autolinks.
@@ -281,6 +281,7 @@ quit_on_escape = false      # press Esc to quit
 list_marker = "*"           # bullet-list marker on save: * | - | +
 show_path = false           # show the full file path in the title bar, not just the name
 source_highlight = true     # colour Markdown syntax in the source view
+diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermaid
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages

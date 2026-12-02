@@ -110,7 +110,7 @@ add a table straight from the block menu, and hand‑typed tables are automatica
 ### 🧮 Math & 💻 code
 
 - **KaTeX** math, inline (`$…$`) and display (`$$…$$`)
-- **Mermaid** diagrams (flowcharts and more) in ```` ```mermaid ```` code blocks, drawn right below the code
+- **Mermaid** diagrams (flowcharts and more) in ```` ```mermaid ```` code blocks, drawn right below the code with the small, fast [Pele](https://pele.run) engine (the Mermaid library takes over for what Pele cannot draw; choose the engine in the settings); a file that contains only a diagram (also `.mmd`) opens as that diagram
 - Syntax‑highlighted **code blocks** with language detection
 
 Plus the rest of GFM: task lists, footnotes, strikethrough, autolinks.
@@ -263,6 +263,7 @@ quit_on_escape = false      # press Esc to quit
 list_marker = "*"           # bullet-list marker on save: * | - | +
 show_path = false           # show the full file path in the title bar, not just the name
 source_highlight = true     # colour Markdown syntax in the source view
+diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermaid
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages
