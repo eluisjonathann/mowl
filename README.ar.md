@@ -254,6 +254,8 @@ diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermai
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages
+narrow_column = false       # formatted view: limit the text to a reading column (toolbar / Ctrl+R)
+narrow_width = 38           # width of the reading column in em (20-200)
 editor_font = ""            # WYSIWYG font family (blank = default)
 editor_font_size = 16       # headings scale from this
 source_font = ""            # Markdown source font (monospace)

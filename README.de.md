@@ -104,6 +104,10 @@ in einem einfachen Textfeld umschalten. `Tab` / `Shift+Tab` rücken markierte
 Zeilen ein und aus, und das native Rückgängig funktioniert weiter. Die
 Leseposition wird beim Umschalten übernommen.
 
+### ↔️ Lesespalte
+
+Ein Schieberegler in der Symbolleiste begrenzt den Text der formatierten Ansicht auf eine angenehme Lesespalte (standardmäßig etwa 70 Zeichen pro Zeile) und zentriert ihn; die Knöpfe neben dem Regler ändern die Breite schrittweise, und der Knopf links davon (oder `Strg/Cmd+R`) wechselt zwischen Lesespalte und voller Fensterbreite. Die Wahl bleibt gespeichert.
+
 ### 🔍 Suchen & Ersetzen
 
 `Strg/Cmd+F` zum Suchen, `Strg/Cmd+H` zum Ersetzen — funktioniert sowohl im
@@ -235,6 +239,7 @@ Einstellungen).
 | URL auf markierten Text einfügen | `Strg/Cmd+V`       |
 | Block: Text / Ü1–Ü3 / Listen / Zitat / Code | `Strg/Cmd+0`–`7` |
 | Emoji einfügen                   | `Strg/Cmd+.`       |
+| Lesespalte / volle Breite        | `Strg/Cmd+R`       |
 | Einstellungen                    | `Strg/Cmd+,`       |
 
 Das sind die Standardwerte. Die Anwendungs‑Kürzel (alles außer Zwischenablage,
@@ -285,6 +290,8 @@ diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermai
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages
+narrow_column = false       # formatted view: limit the text to a reading column (toolbar / Ctrl+R)
+narrow_width = 38           # width of the reading column in em (20-200)
 editor_font = ""            # WYSIWYG font family (blank = default)
 editor_font_size = 16       # headings scale from this
 source_font = ""            # Markdown source font (monospace)

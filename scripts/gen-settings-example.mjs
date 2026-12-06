@@ -37,6 +37,8 @@ editor_font = ""            # WYSIWYG font family ("" = built-in default)
 editor_font_size = 16       # base editor size in px (headings scale from this)
 source_font = ""            # Markdown source-view font ("" = built-in monospace)
 source_font_size = 15       # source-view size in px
+narrow_column = false       # formatted view: limit the text to a reading column (toolbar button / Ctrl+R)
+narrow_width = 38           # width of the reading column in em (20-200)
 accent = ""                 # accent colour, e.g. "#0969da" ("" = default)
 auto_check_updates = true    # look for a newer release at startup, at most once a day (Windows)
 

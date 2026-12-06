@@ -110,6 +110,10 @@ pub struct Settings {
     /// Markdown source-view font family ("" = built-in monospace).
     pub source_font: String,
     pub source_font_size: u16,
+    /// Preview: limit the text to a reading column (like MowlView / eReader) instead of the full window width.
+    pub narrow_column: bool,
+    /// Width of that reading column in em (20-200; the toolbar slider covers 20-120).
+    pub narrow_width: u16,
     /// Accent colour ("" = default), e.g. "#0969da".
     pub accent: String,
     /// Check GitHub for a newer release at startup (at most once a day).
@@ -149,6 +153,8 @@ impl Default for Settings {
             editor_font_size: 16,
             source_font: String::new(),
             source_font_size: 15,
+            narrow_column: false,
+            narrow_width: 38,
             accent: String::new(),
             auto_check_updates: true,
             open_files: Vec::new(),

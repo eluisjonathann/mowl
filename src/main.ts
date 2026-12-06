@@ -22,6 +22,7 @@ import { EmojiPicker } from "./emoji";
 import { SettingsPanel, type SettingKey } from "./settings-panel";
 import { UpdateController } from "./update";
 import {
+  eventKey,
   findShortcutAction,
   formatShortcut,
   withDefaultShortcuts,
@@ -71,6 +72,10 @@ interface Settings {
   editor_font_size: number;
   source_font: string;
   source_font_size: number;
+  /** Reading column in the formatted view (instead of the full window width). */
+  narrow_column: boolean;
+  /** Width of the reading column in em (20-200; the slider covers 20-120). */
+  narrow_width: number;
   accent: string;
   /** Check GitHub for a newer release at startup (at most once a day). */
   auto_check_updates: boolean;
@@ -191,6 +196,42 @@ function applyAppearance(): void {
   setOrClear("--editor-font", settings.editor_font);
   setOrClear("--source-font", settings.source_font);
   setOrClear("--accent", settings.accent);
+  applyColumn();
+}
+
+const COL_MIN = 20;
+const COL_MAX = 200;
+const COL_SLIDER_MAX = 120;
+
+/** Reading column: on/off and width in em; the toolbar group is only shown in the formatted view. */
+function applyColumn(): void {
+  const em = Math.max(COL_MIN, Math.min(Number(settings.narrow_width) || 38, COL_MAX));
+  const on = !!settings.narrow_column;
+  const app = document.getElementById("app");
+  app?.classList.toggle("narrow", on);
+  document.documentElement.style.setProperty("--column-em", String(em));
+  const slider = document.getElementById("width-slider") as HTMLInputElement | null;
+  if (slider) {
+    slider.value = String(Math.min(em, COL_SLIDER_MAX));
+    slider.style.setProperty("--fill", `${((Math.min(em, COL_SLIDER_MAX) - COL_MIN) * 100) / (COL_SLIDER_MAX - COL_MIN)}%`);
+  }
+  document.getElementById("btn-width")?.classList.toggle("active", !on);
+  const group = document.getElementById("width-group");
+  if (group) group.hidden = sourceMode;
+}
+
+function setColumnWidth(em: number, save: boolean): void {
+  settings.narrow_width = Math.max(COL_MIN, Math.min(Math.round(em), COL_MAX));
+  settings.narrow_column = true;
+  applyColumn();
+  if (save) persistSoon();
+}
+
+function toggleColumn(): void {
+  if (sourceMode) return;
+  settings.narrow_column = !settings.narrow_column;
+  applyColumn();
+  persistSoon();
 }
 
 /** Apply the theme setting; code blocks switch between CodeMirror's own colours and the colour theme's, which needs a rebuilt editor. */
@@ -745,6 +786,7 @@ function toggleSource(): void {
   tab.dirty = tab.content !== tab.saved;
   tabBar.refreshDirty();
   updateSourceButton();
+  applyColumn();
   updateTitle();
   (sourceMode ? sourceEl : editor).focus();
   // Last: focusing the textarea scrolls its caret (end of the freshly set
@@ -1011,6 +1053,12 @@ function wireShortcuts(): void {
         }
       }
 
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && eventKey(e).toLowerCase() === "r") {
+        e.preventDefault(); // also stops the webview from reloading
+        toggleColumn();
+        return;
+      }
+
       const action = findShortcutAction(e, settings.shortcuts);
       if (action) {
         e.preventDefault();
@@ -1041,6 +1089,12 @@ function wireButtons(): void {
   // #btn-open and #btn-export open small popup menus — see wirePopupMenus().
   document.getElementById("btn-save")?.addEventListener("click", () => void saveDoc());
   document.getElementById("btn-source")?.addEventListener("click", () => toggleSource());
+  document.getElementById("btn-width")?.addEventListener("click", () => toggleColumn());
+  document.getElementById("btn-narrower")?.addEventListener("click", () => setColumnWidth((Number(settings.narrow_width) || 38) - 2, true));
+  document.getElementById("btn-wider")?.addEventListener("click", () => setColumnWidth((Number(settings.narrow_width) || 38) + 2, true));
+  const slider = document.getElementById("width-slider") as HTMLInputElement | null;
+  slider?.addEventListener("input", () => setColumnWidth(Number(slider.value), false)); // dragging: no saving yet
+  slider?.addEventListener("change", () => persistSoon());
   document.getElementById("btn-ltr")?.addEventListener("click", () => setDirection("ltr"));
   document.getElementById("btn-rtl")?.addEventListener("click", () => setDirection("rtl"));
   document.getElementById("btn-theme")?.addEventListener("click", () => {
@@ -1277,6 +1331,8 @@ async function bootstrap(): Promise<void> {
     settings.editor_font_size = ext.editor_font_size;
     settings.source_font = ext.source_font;
     settings.source_font_size = ext.source_font_size;
+    settings.narrow_column = ext.narrow_column;
+    settings.narrow_width = ext.narrow_width;
     settings.accent = ext.accent;
     settings.auto_check_updates = ext.auto_check_updates;
     settings.shortcuts = withDefaultShortcuts(ext.shortcuts);

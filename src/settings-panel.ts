@@ -31,6 +31,8 @@ export interface PanelSettings {
   editor_font_size: number;
   source_font: string;
   source_font_size: number;
+  narrow_column: boolean;
+  narrow_width: number;
   accent: string;
   auto_check_updates: boolean;
   shortcuts: ShortcutSettings;

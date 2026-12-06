@@ -96,6 +96,10 @@ Toggle between the rich editor and the **raw Markdown** in a plain text area wit
 `Ctrl/Cmd+Shift+C`. `Tab` / `Shift+Tab` indent and outdent selected lines, and
 native undo keeps working.
 
+### ↔️ Reading column
+
+A slider in the toolbar limits the text of the formatted view to a comfortable reading column (about 70 characters per line by default) and centres it; the buttons either side of it adjust the width step by step, and the button at its left (or `Ctrl/Cmd+R`) switches between the column and the full window width. The choice is remembered.
+
 ### 🔍 Find & replace
 
 `Ctrl/Cmd+F` to find, `Ctrl/Cmd+H` to replace — works in both the WYSIWYG editor
@@ -217,6 +221,7 @@ screen).
 | Paste URL onto selected text | `Ctrl/Cmd+V`       |
 | Block: Text / H1–H3 / lists / quote / code | `Ctrl/Cmd+0`–`7` |
 | Insert emoji                 | `Ctrl/Cmd+.`       |
+| Reading column / full width  | `Ctrl/Cmd+R`       |
 | Settings                     | `Ctrl/Cmd+,`       |
 
 These are the defaults. The application shortcuts (everything except the
@@ -267,6 +272,8 @@ diagram_engine = "pele"     # pele (small, fast, falls back to Mermaid) | mermai
 open_last_session = true    # reopen the previous session's tabs on startup
 always_show_tabbar = false  # keep the tab bar visible even with only one file open
 print_page_numbers = true   # page number at the bottom of printed / PDF pages
+narrow_column = false       # formatted view: limit the text to a reading column (toolbar / Ctrl+R)
+narrow_width = 38           # width of the reading column in em (20-200)
 editor_font = ""            # WYSIWYG font family (blank = default)
 editor_font_size = 16       # headings scale from this
 source_font = ""            # Markdown source font (monospace)
