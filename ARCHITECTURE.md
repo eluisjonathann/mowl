@@ -47,6 +47,7 @@ portable native shell using the OS WebView instead of bundling Chromium.
 | `src/theme.ts` | Resolves `system`/`light`/`dark`, swaps the compiled Crepe theme stylesheet at runtime. |
 | `src/link-clipboard.ts` | ProseMirror `$prose` plugin: paste a URL over a selection / `Ctrl+K` → link it. |
 | `src/block-menu.ts` | The `⠿` block menu (turn‑into, insert table / image / divider / blank line, duplicate, delete). Raw ProseMirror commands. Exports `runBlockAction(crepe, id)` — the turn‑into entries reachable by `Ctrl/Cmd+0`–`7` from `main.ts`, built from the live selection via `targetFromSelection`. |
+| `src/highlight-mark.ts` | `==highlighted text==`: micromark/mdast extension (modelled on GFM strikethrough), `highlight` mark schema, input rule, `Ctrl+Alt+H`. The selection-toolbar button is added in `editor.ts`; HTML export/print uses comrak's `highlight` extension. |
 | `src/emoji.ts` | `:shortcode:` input rule (`$prose`, same class as `find.ts`) + `EmojiPicker` popup (`#emoji-picker`, `Ctrl/Cmd+.`), backend‑agnostic like `find-bar.ts`. |
 | `src/emoji-data.ts` | Hand‑curated ~230 common emoji (glyph + shortcode + keywords) and alias map. Native Unicode only, no dependency. |
 | `src/i18n.ts` | Tiny in‑app i18n. `DICT` (en + de), `t(key, vars)`, `setLang`/`onLangChange`, `applyStaticI18n()` (walks `data-i18n*` attrs). Leaf module — no app imports. Covers Mowl's chrome + the editor placeholder; Crepe's own micro‑UI stays English. |

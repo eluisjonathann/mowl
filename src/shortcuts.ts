@@ -121,7 +121,7 @@ export function shortcutFromEvent(e: KeyboardEvent): string | null {
 /** Keys that keep their built-in meaning and can't be reassigned. */
 const RESERVED = new Set([
   "Mod+A", "Mod+C", "Mod+V", "Mod+X", "Mod+Z", "Mod+Y", "Mod+Shift+Z",
-  "Mod+B", "Mod+I", "Mod+K", "Mod+R",
+  "Mod+B", "Mod+I", "Mod+K", "Mod+R", "Mod+Alt+H",
   ...["0", "1", "2", "3", "4", "5", "6", "7"].map((d) => `Mod+${d}`),
 ]);
 

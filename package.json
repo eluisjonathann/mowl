@@ -1,7 +1,7 @@
 {
   "name": "mowl",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,6 +21,9 @@
     "@tauri-apps/plugin-opener": "^2",
     "mdast-util-to-markdown": "2.1.2",
     "mermaid": "11.17.2",
+    "micromark-util-chunked": "2.0.1",
+    "micromark-util-classify-character": "2.0.1",
+    "micromark-util-resolve-all": "2.0.1",
     "pele": "1.13.0"
   },
   "devDependencies": {

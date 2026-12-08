@@ -2,6 +2,9 @@
 // swapped in place (tabbed editing keeps a single instance — see tabs.ts).
 import { invoke } from "@tauri-apps/api/core";
 import { Crepe } from "@milkdown/crepe";
+import { commandsCtx } from "@milkdown/kit/core";
+import { isMarkSelectedCommand } from "@milkdown/kit/preset/commonmark";
+import { highlightMark, highlightSchema, toggleHighlightCommand } from "./highlight-mark";
 import { isMermaidLanguage, renderMermaid } from "./mermaid";
 import "@milkdown/crepe/theme/common/style.css";
 import { replaceAll } from "@milkdown/kit/utils";
@@ -38,6 +41,9 @@ import {
   allMatches,
   type FindStatus,
 } from "./find";
+
+/** Marker pen, in the size and style of Crepe's toolbar icons. */
+const HIGHLIGHT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M14.2 3.8 20.2 9.8 12.5 17.5H8.9L6.5 15.1V11.5ZM9 11.8V14L10 15H12.2L17.4 9.8 14.2 6.6ZM5.8 16 8 18.2 7.2 19H3.5ZM3 20.5H21V22.5H3Z" fill-rule="evenodd"/></svg>`;
 
 export class Editor {
   private crepe: Crepe | null = null;
@@ -114,6 +120,21 @@ export class Editor {
       featureConfigs: {
         [Crepe.Feature.ImageBlock]: { proxyDomURL: this.resolveImageSrc },
         [Crepe.Feature.Placeholder]: { text: t("editor.placeholder") },
+        [Crepe.Feature.Toolbar]: {
+          // ==highlight== next to bold / italic / strikethrough in the selection toolbar
+          buildToolbar: (builder) => {
+            builder.getGroup("formatting").addItem("highlight", {
+              icon: HIGHLIGHT_ICON,
+              label: t("editor.highlight"),
+              shortcut: /Mac/i.test(navigator.platform) ? "⌥⌘H" : "Ctrl+Alt+H",
+              active: (ctx) =>
+                ctx.get(commandsCtx).call(isMarkSelectedCommand.key, highlightSchema.type(ctx)),
+              onRun: (ctx) => {
+                ctx.get(commandsCtx).call(toggleHighlightCommand.key);
+              },
+            });
+          },
+        },
         [Crepe.Feature.CodeMirror]: {
           ...(this.colourCode ? { theme: colourThemeHighlighting() } : {}),
           // ```mermaid blocks get a diagram below the code (LaTeX is chained in front of this by Crepe)
@@ -129,6 +150,7 @@ export class Editor {
     const marker = this.listMarker;
     crepe.editor
       .config((ctx) => configureMarkdownSerializer(ctx, marker))
+      .use(highlightMark)
       .use(linkFromClipboard)
       .use(findPlugin)
       .use(rawHtmlPresentationPlugin)

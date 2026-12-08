@@ -413,6 +413,13 @@ body.mowl-file-drag::after {
 #editor .milkdown .mowl-html-rich .mowl-html-round { border-radius: 50%; }
 #editor .milkdown .mowl-html-rich img { max-width: 100%; height: auto; flex-shrink: 0; }
 #editor .milkdown .mowl-html-rich span { display: inline; }
+#editor .milkdown mark {
+  background: #fff0a8;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+:root[data-theme="dark"] #editor .milkdown mark { background: #5c4a12; }
 #editor .milkdown .mowl-kbd {
   display: inline-block;
   min-width: 1.35em;

@@ -119,6 +119,8 @@ add a table straight from the block menu, and hand‑typed tables are automatica
 
 Plus the rest of GFM: task lists, footnotes, strikethrough, autolinks.
 
+**Highlighted text:** `==marked==`, typed directly, from the selection toolbar or with `Ctrl+Alt+H` (`⌥⌘H` on macOS).
+
 ### 📤 Export
 
 - **Self‑contained HTML** — a single file with KaTeX and highlighting styles
@@ -217,6 +219,7 @@ screen).
 | Toggle source view           | `Ctrl/Cmd+Shift+C` |
 | Find                         | `Ctrl/Cmd+F`       |
 | Replace                      | `Ctrl/Cmd+H`       |
+| Highlight selected text | `Ctrl/Cmd+Alt+H` |
 | Link from clipboard          | `Ctrl/Cmd+K`       |
 | Paste URL onto selected text | `Ctrl/Cmd+V`       |
 | Block: Text / H1–H3 / lists / quote / code | `Ctrl/Cmd+0`–`7` |

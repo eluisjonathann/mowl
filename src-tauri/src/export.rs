@@ -22,6 +22,7 @@ fn markdown_options() -> Options<'static> {
     opts.extension.autolink = true;
     opts.extension.footnotes = true;
     opts.extension.superscript = true;
+    opts.extension.highlight = true; // ==highlighted text==
     opts.extension.math_dollars = true;
     opts.render.r#unsafe = true; // the document is the user's own content
     opts.render.github_pre_lang = true;
@@ -107,6 +108,12 @@ mod tests {
     fn keeps_math_delimiters_for_katex() {
         let out = render_html("Euler: $e^{i\\pi}+1=0$\n", "Doc", "ltr", None);
         assert!(out.contains("renderMathInElement"));
+    }
+
+    #[test]
+    fn highlight_extension_active() {
+        let out = render_html("==marked== but a == b and x==y\n", "t", "ltr", None);
+        assert!(out.contains("<mark>marked</mark> but a == b and x==y"));
     }
 
     #[test]

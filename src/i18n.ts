@@ -87,6 +87,7 @@ const EN = {
   "dialog.readonlyHint": "Program folder is read-only — settings saved to {path}",
 
   "editor.placeholder": "Write here — “/” for blocks, the ⠿ button to change the current one",
+  "editor.highlight": "Highlight",
 
   "settings.title": "Settings",
   "settings.savedNote": "Changes are saved immediately.",
@@ -259,6 +260,7 @@ const DE: Partial<Record<I18nKey, string>> = {
   "dialog.readonlyHint": "Programmordner ist schreibgeschützt — Einstellungen gespeichert unter {path}",
 
   "editor.placeholder": "Hier schreiben — „/“ für Blöcke, den ⠿-Knopf für den aktuellen Block",
+  "editor.highlight": "Markieren",
 
   "settings.title": "Einstellungen",
   "settings.savedNote": "Änderungen werden sofort gespeichert.",

@@ -40,6 +40,8 @@ html, body { margin: 0; background: var(--bg); }
 .markdown-body a { color: var(--accent); text-decoration: none; }
 .markdown-body a:hover { text-decoration: underline; }
 .markdown-body img { max-width: 100%; }
+.markdown-body mark { background: #fff0a8; color: inherit; border-radius: 3px; padding: 0 .1em; }
+@media screen and (prefers-color-scheme: dark) { .markdown-body mark { background: #5c4a12; } }
 .markdown-body blockquote {
   color: var(--quote-fg); border-left: .25em solid var(--border);
   padding: 0 1em; margin-left: 0;
@@ -78,6 +80,7 @@ html, body { margin: 0; background: var(--bg); }
     font-size: 11pt; line-height: 1.5;
   }
   .markdown-body a { color: #000; text-decoration: underline; }
+  .markdown-body mark { background: #fff0a8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .markdown-body pre, .markdown-body table { break-inside: avoid; }
   .markdown-body h1, .markdown-body h2, .markdown-body h3 { break-after: avoid; }
   .markdown-body pre { background: #f6f8fa; border: 1px solid #d1d9e0; }

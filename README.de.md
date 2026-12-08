@@ -128,6 +128,8 @@ getippte Tabellen werden in der gespeicherten `.md`‑Datei automatisch
 
 Dazu der Rest von GFM: Aufgabenlisten, Fußnoten, Durchstreichen, Autolinks.
 
+**Markierter Text:** `==markiert==`, direkt getippt, über die Auswahl‑Toolbar oder mit `Strg+Alt+H` (`⌥⌘H` unter macOS).
+
 ### 📤 Export
 
 - **In sich geschlossenes HTML** — eine einzige Datei mit eingebetteten KaTeX‑ und
@@ -235,6 +237,7 @@ Einstellungen).
 | Quelltextansicht umschalten      | `Strg/Cmd+Shift+C` |
 | Suchen                           | `Strg/Cmd+F`       |
 | Ersetzen                         | `Strg/Cmd+H`       |
+| Markierten Text hervorheben | `Strg/Cmd+Alt+H` |
 | Link aus Zwischenablage          | `Strg/Cmd+K`       |
 | URL auf markierten Text einfügen | `Strg/Cmd+V`       |
 | Block: Text / Ü1–Ü3 / Listen / Zitat / Code | `Strg/Cmd+0`–`7` |
