@@ -38,6 +38,12 @@ function looksLikeAutolink(node: any): boolean {
   return false;
 }
 
+/** A highlighted bare address reaches us as a link around the highlight. */
+function highlightedAutolink(node: any): boolean {
+  const only = node.children?.length === 1 ? node.children[0] : null;
+  return only?.type === "highlight" && looksLikeAutolink({ ...node, children: only.children });
+}
+
 /** Write a link/image destination without phrasing-level escaping. */
 function writeDestination(
   url: string,
@@ -67,6 +73,7 @@ function writeDestination(
 function makeMediaHandler(image: boolean) {
   const handler = (node: any, _parent: any, state: any, info: any): string => {
     if (!image && looksLikeAutolink(node)) return `<${node.url}>`;
+    if (!image && highlightedAutolink(node)) return `==<${node.url}>==`;
 
     const tracker = state.createTracker(info);
     const exit = state.enter(image ? "image" : "link");
@@ -120,7 +127,7 @@ function makeMediaHandler(image: boolean) {
     return value;
   };
   handler.peek = (node: any) =>
-    !image && looksLikeAutolink(node) ? "<" : image ? "!" : "[";
+    !image && looksLikeAutolink(node) ? "<" : !image && highlightedAutolink(node) ? "=" : image ? "!" : "[";
   return handler;
 }
 

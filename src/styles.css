@@ -420,6 +420,7 @@ body.mowl-file-drag::after {
   padding: 0 0.1em;
 }
 :root[data-theme="dark"] #editor .milkdown mark { background: #5c4a12; }
+#editor .milkdown .mowl-u { text-decoration: underline; }
 #editor .milkdown .mowl-kbd {
   display: inline-block;
   min-width: 1.35em;

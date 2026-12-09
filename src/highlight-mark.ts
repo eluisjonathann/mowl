@@ -153,11 +153,50 @@ const toMarkdown = {
   handlers: { highlight: handleHighlight },
 };
 
+/** An opening `==` inside a text: not part of a word, followed by something. */
+const OPENER = /(?<![A-Za-z0-9=])==(?![\s=])/g;
+
+/**
+ * GFM reads the closing `==` of `==https://example.com==` as part of the bare
+ * address, so the pair is never seen. Give the `==` back and build the highlight.
+ */
+function repairBareAddresses(node: any): void {
+  const children: any[] | undefined = node.children;
+  if (!children) return;
+  for (let i = 0; i < children.length; i++) {
+    const link = children[i];
+    const label = link.type === "link" && link.children?.length === 1 ? link.children[0] : null;
+    if (label?.type !== "text" || !label.value.endsWith("==") || !link.url.endsWith("==")) {
+      repairBareAddresses(link);
+      continue;
+    }
+    for (let j = i - 1; j >= 0; j--) {
+      if (children[j].type !== "text") continue;
+      const text: string = children[j].value;
+      // directly in front of the address the `==` ends its text node
+      let at = j === i - 1 && /(?<![A-Za-z0-9=])==$/.test(text) ? text.length - 2 : -1;
+      if (at < 0) at = [...text.matchAll(OPENER)].pop()?.index ?? -1;
+      if (at < 0) continue;
+      label.value = label.value.slice(0, -2);
+      link.url = link.url.slice(0, -2);
+      const inner = [{ type: "text", value: text.slice(at + 2) }, ...children.slice(j + 1, i + 1)];
+      const parts = [
+        { type: "text", value: text.slice(0, at) },
+        { type: "highlight", children: inner.filter((n) => n.type !== "text" || n.value) },
+      ].filter((n) => n.type !== "text" || n.value);
+      children.splice(j, i - j + 1, ...parts);
+      i = j + parts.length - 1;
+      break;
+    }
+  }
+}
+
 const remarkHighlight = $remark("remarkHighlight", () => function (this: any) {
   const data = this.data();
   (data.micromarkExtensions ??= []).push(syntax);
   (data.fromMarkdownExtensions ??= []).push(fromMarkdown);
   (data.toMarkdownExtensions ??= []).push(toMarkdown);
+  return repairBareAddresses;
 } as any);
 
 // --- editor -------------------------------------------------------------------

@@ -6,6 +6,7 @@
 //
 //   * <img …>, or one <img> wrapped in <div>/<p>/<a>/<center>  → a real image
 //   * <kbd>…</kbd>                                             → a key-cap
+//   * <u>…</u>                                                 → underlined
 //   * <a href="…">…</a> (inline)                               → a link look
 //   * <details> + <summary> … </details>                       → collapsible
 //   * <div align="…"> … </div>                                 → aligned blocks
@@ -32,6 +33,8 @@ const DIV_OPEN = /^<div\b[^>]*>$/i;
 const DIV_CLOSE = /^<\/div\s*>$/i;
 const KBD_OPEN = /^<kbd\s*>$/i;
 const KBD_CLOSE = /^<\/kbd\s*>$/i;
+const U_OPEN = /^<u\s*>$/i;
+const U_CLOSE = /^<\/u\s*>$/i;
 const A_OPEN = /^<a\s[^>]*>$/i;
 const A_CLOSE = /^<\/a\s*>$/i;
 const NEEDS_PARSE = /^<(details|summary)\b/i;
@@ -48,6 +51,8 @@ type Structural =
   | { kind: "div-close" }
   | { kind: "kbd-open" }
   | { kind: "kbd-close" }
+  | { kind: "u-open" }
+  | { kind: "u-close" }
   | { kind: "a-open"; href: string }
   | { kind: "a-close" }
   /** `opens`: the node is `<details><summary>…</summary>` in one piece. */
@@ -76,6 +81,8 @@ function parseStructural(value: string): Structural | null {
   if (DIV_CLOSE.test(v)) return { kind: "div-close" };
   if (KBD_OPEN.test(v)) return { kind: "kbd-open" };
   if (KBD_CLOSE.test(v)) return { kind: "kbd-close" };
+  if (U_OPEN.test(v)) return { kind: "u-open" };
+  if (U_CLOSE.test(v)) return { kind: "u-close" };
   if (A_CLOSE.test(v)) return { kind: "a-close" };
   if (A_OPEN.test(v)) {
     const href = singleElement(v)?.getAttribute("href")?.trim();
@@ -131,8 +138,9 @@ function buildState(doc: ProseNode, collapsed: Set<string>): PluginState {
   const summaries = new Map<number, string>();
   const blocks: Block[] = [];
 
-  // Inline <kbd> and <a href> pairs, matched within one parent.
+  // Inline <kbd>, <u> and <a href> pairs, matched within one parent.
   const kbdOpen = new Map<ProseNode, number[]>();
+  const uOpen = new Map<ProseNode, number[]>();
   const aOpen = new Map<ProseNode, Array<{ from: number; href: string }>>();
   const stackOf = <T>(m: Map<ProseNode, T[]>, parent: ProseNode): T[] => {
     let s = m.get(parent);
@@ -148,6 +156,13 @@ function buildState(doc: ProseNode, collapsed: Set<string>): PluginState {
       const from = kbdOpen.get(parent)?.pop();
       if (from !== undefined && from < pos) {
         decos.push(Decoration.inline(from, pos, { class: "mowl-kbd" }));
+      }
+    } else if (U_OPEN.test(value)) {
+      stackOf(uOpen, parent).push(pos + node.nodeSize);
+    } else if (U_CLOSE.test(value)) {
+      const from = uOpen.get(parent)?.pop();
+      if (from !== undefined && from < pos) {
+        decos.push(Decoration.inline(from, pos, { class: "mowl-u" }));
       }
     } else if (A_OPEN.test(value)) {
       const s = parseStructural(value);
