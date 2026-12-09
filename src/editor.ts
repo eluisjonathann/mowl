@@ -188,8 +188,12 @@ export class Editor {
     resolveRawHtmlImages(this.host, this.resolveImageSrc);
   }
 
+  /** The document as Markdown, ending in exactly one line break. The editor
+   *  keeps an empty paragraph after a closing list, code block, table etc., and
+   *  adds it only some time after loading: written out it would be a blank line
+   *  that makes an untouched file look changed. */
   getMarkdown(): string {
-    return this.crepe?.getMarkdown() ?? "";
+    return (this.crepe?.getMarkdown() ?? "").replace(/\n{2,}$/, "\n");
   }
 
   setSpellcheck(on: boolean): void {
