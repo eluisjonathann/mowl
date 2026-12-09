@@ -153,7 +153,7 @@ benötigte kannst du dort löschen.
 Markdown‑Dateien von GitHub sind voller kleiner HTML‑Schnipsel. Mowl zeigt die
 gängigen als das, was sie sind, statt als Text‑Tags: `<img>` (auch mit lokalen
 Pfaden, `width`/`align` und in `<div align="center">`, `<p>` oder `<a>`
-eingepackt), `<kbd>`, `<u>`, als `<a href>` geschriebene Links, einklappbare
+eingepackt), `<kbd>`, `<u>`, `<mark>`, als `<a href>` geschriebene Links, einklappbare
 `<details>`‑/`<summary>`‑Abschnitte (Zusammenfassung anklicken), `<div
 align="…">`‑Blöcke und `<!--more-->`‑Marker. Das ist nur die Anzeige — dein
 Markdown wird exakt so gespeichert, wie du es geschrieben hast, und alles

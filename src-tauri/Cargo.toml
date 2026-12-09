@@ -1,6 +1,6 @@
 [package]
 name = "mowl"
-version = "2.3.1"
+version = "2.3.2"
 description = "Mowl - a minimalist WYSIWYG Markdown editor"
 authors = ["naderi"]
 edition = "2021"

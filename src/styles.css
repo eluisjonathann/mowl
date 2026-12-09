@@ -413,13 +413,15 @@ body.mowl-file-drag::after {
 #editor .milkdown .mowl-html-rich .mowl-html-round { border-radius: 50%; }
 #editor .milkdown .mowl-html-rich img { max-width: 100%; height: auto; flex-shrink: 0; }
 #editor .milkdown .mowl-html-rich span { display: inline; }
-#editor .milkdown mark {
+#editor .milkdown mark,
+#editor .milkdown .mowl-mark {
   background: #fff0a8;
   color: inherit;
   border-radius: 3px;
   padding: 0 0.1em;
 }
-:root[data-theme="dark"] #editor .milkdown mark { background: #5c4a12; }
+:root[data-theme="dark"] #editor .milkdown mark,
+:root[data-theme="dark"] #editor .milkdown .mowl-mark { background: #5c4a12; }
 #editor .milkdown .mowl-u { text-decoration: underline; }
 #editor .milkdown .mowl-kbd {
   display: inline-block;

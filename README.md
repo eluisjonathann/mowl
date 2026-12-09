@@ -142,7 +142,7 @@ ones you do not need.
 Markdown files from GitHub are full of small HTML snippets. Mowl shows the common
 ones as what they are instead of as literal tags: `<img>` (including local
 paths, `width`/`align`, and images wrapped in `<div align="center">`, `<p>` or
-`<a>`), `<kbd>`, `<u>`, links written as `<a href>`, collapsible `<details>` /
+`<a>`), `<kbd>`, `<u>`, `<mark>`, links written as `<a href>`, collapsible `<details>` /
 `<summary>` sections (click the summary to fold), `<div align="…">` blocks, and
 `<!--more-->` markers. It is display only — your Markdown is saved exactly as
 you wrote it, and everything else stays literal text.
