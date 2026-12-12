@@ -233,6 +233,9 @@ Einstellungen).
 | Speichern                        | `Strg/Cmd+S`       |
 | Speichern unter                  | `Strg/Cmd+Shift+S` |
 | Tab schließen                    | `Strg/Cmd+W`       |
+| Nächster Tab                     | `Strg/Cmd+Tab` / `Strg/Cmd+PageDown` |
+| Vorheriger Tab                   | `Strg/Cmd+Shift+Tab` / `Strg/Cmd+PageUp` |
+| Zu Tab 1–8 / letztem Tab wechseln | `Alt+1`–`9`       |
 | Export (HTML / PDF)              | `Strg/Cmd+E`       |
 | Quelltextansicht umschalten      | `Strg/Cmd+Shift+C` |
 | Suchen                           | `Strg/Cmd+F`       |

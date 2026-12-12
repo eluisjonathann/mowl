@@ -188,6 +188,8 @@ const SECTIONS: Section[] = [
       { action: "save", kind: "shortcut", label: "settings.shortcut.save" },
       { action: "save_as", kind: "shortcut", label: "settings.shortcut.saveAs" },
       { action: "close_tab", kind: "shortcut", label: "settings.shortcut.closeTab" },
+      { action: "next_tab", kind: "shortcut", label: "settings.shortcut.nextTab" },
+      { action: "prev_tab", kind: "shortcut", label: "settings.shortcut.prevTab" },
       { action: "export", kind: "shortcut", label: "settings.shortcut.export" },
       {
         action: "toggle_source",

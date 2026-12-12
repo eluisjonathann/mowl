@@ -3,8 +3,8 @@
 // A binding is stored in settings.toml as a plain string such as "Mod+Shift+S":
 // zero or more of Mod / Alt / Shift, then one key. `Mod` is Ctrl *or* Cmd (either
 // works on every platform, as it always has in Mowl). Fixed shortcuts — Ctrl+0..7
-// block types, Ctrl+K link, clipboard/undo — are not configurable, and the
-// capture UI refuses to bind over them.
+// block types, Ctrl+K link, Alt+1..9 tab switching, clipboard/undo — are not
+// configurable, and the capture UI refuses to bind over them.
 
 import { getLang } from "./i18n";
 
@@ -14,6 +14,8 @@ export type ShortcutAction =
   | "save"
   | "save_as"
   | "close_tab"
+  | "next_tab"
+  | "prev_tab"
   | "export"
   | "toggle_source"
   | "find"
@@ -29,6 +31,8 @@ export const DEFAULT_SHORTCUTS: ShortcutSettings = {
   save: "Mod+S",
   save_as: "Mod+Shift+S",
   close_tab: "Mod+W",
+  next_tab: "Mod+Tab",
+  prev_tab: "Mod+Shift+Tab",
   export: "Mod+E",
   toggle_source: "Mod+Shift+C",
   find: "Mod+F",
@@ -123,6 +127,7 @@ const RESERVED = new Set([
   "Mod+A", "Mod+C", "Mod+V", "Mod+X", "Mod+Z", "Mod+Y", "Mod+Shift+Z",
   "Mod+B", "Mod+I", "Mod+K", "Mod+R", "Mod+Alt+H",
   ...["0", "1", "2", "3", "4", "5", "6", "7"].map((d) => `Mod+${d}`),
+  ...["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => `Alt+${d}`),
 ]);
 
 /** Whether a binding may be assigned: it needs Ctrl/Cmd or Alt (or be an F-key,

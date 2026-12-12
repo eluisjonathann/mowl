@@ -50,6 +50,8 @@ pub struct ShortcutSettings {
     pub save: String,
     pub save_as: String,
     pub close_tab: String,
+    pub next_tab: String,
+    pub prev_tab: String,
     pub export: String,
     pub toggle_source: String,
     pub find: String,
@@ -66,6 +68,8 @@ impl Default for ShortcutSettings {
             save: "Mod+S".to_string(),
             save_as: "Mod+Shift+S".to_string(),
             close_tab: "Mod+W".to_string(),
+            next_tab: "Mod+Tab".to_string(),
+            prev_tab: "Mod+Shift+Tab".to_string(),
             export: "Mod+E".to_string(),
             toggle_source: "Mod+Shift+C".to_string(),
             find: "Mod+F".to_string(),
@@ -259,6 +263,8 @@ mod tests {
         let back: Settings = toml::from_str(&raw).unwrap();
         assert_eq!(back.shortcuts.save, "Mod+Alt+S");
         assert_eq!(back.shortcuts.toggle_source, "Mod+Shift+C");
+        assert_eq!(back.shortcuts.next_tab, "Mod+Tab");
+        assert_eq!(back.shortcuts.prev_tab, "Mod+Shift+Tab");
     }
 
     #[test]
@@ -268,6 +274,8 @@ find = \"Mod+G\"
 ").unwrap();
         assert_eq!(s.shortcuts.find, "Mod+G");
         assert_eq!(s.shortcuts.replace, "Mod+H");
+        assert_eq!(s.shortcuts.next_tab, "Mod+Tab");
+        assert_eq!(s.shortcuts.prev_tab, "Mod+Shift+Tab");
     }
 
     #[test]
@@ -275,5 +283,7 @@ find = \"Mod+G\"
         let s: Settings = toml::from_str("theme = \"dark\"
 ").unwrap();
         assert_eq!(s.shortcuts.open, "Mod+O");
+        assert_eq!(s.shortcuts.next_tab, "Mod+Tab");
+        assert_eq!(s.shortcuts.prev_tab, "Mod+Shift+Tab");
     }
 }

@@ -94,6 +94,24 @@ export class TabBar {
     this.activeId = id;
     this.onActivate(next, prev);
     this.render();
+    this.el
+      .querySelector<HTMLElement>(".tab.active")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  /** Activate the next (+1) or previous (-1) tab, wrapping around. */
+  step(delta: 1 | -1): void {
+    if (this.tabs.length <= 1) return;
+    const idx = this.tabs.findIndex((t) => t.id === this.activeId);
+    if (idx < 0) return;
+    const next = (idx + delta + this.tabs.length) % this.tabs.length;
+    this.activate(this.tabs[next].id);
+  }
+
+  /** Activate the tab at 0-based `index` (no-op if out of range). */
+  activateIndex(index: number): void {
+    const tab = this.tabs[index];
+    if (tab) this.activate(tab.id);
   }
 
   /** Remove a tab unconditionally (dirty check happens in main.ts). */

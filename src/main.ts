@@ -653,6 +653,18 @@ async function closeActiveTab(): Promise<void> {
   if (tab) await tabBar.onCloseRequest(tab);
 }
 
+function stepTab(delta: 1 | -1): void {
+  if (settingsPanel.isOpen || !aboutEl.hidden) return;
+  tabBar.step(delta);
+}
+
+function jumpToTab(num: number): void {
+  if (settingsPanel.isOpen || !aboutEl.hidden) return;
+  if (tabBar.tabs.length === 0) return;
+  const idx = num === 9 ? tabBar.tabs.length - 1 : num - 1;
+  tabBar.activateIndex(idx);
+}
+
 // --- export ---------------------------------------------------------------
 
 async function exportHtml(): Promise<void> {
@@ -1000,6 +1012,8 @@ const SHORTCUT_HANDLERS: Record<ShortcutAction, () => void> = {
   save: () => void saveDoc(),
   save_as: () => void saveAs(),
   close_tab: () => void closeActiveTab(),
+  next_tab: () => stepTab(1),
+  prev_tab: () => stepTab(-1),
   export: () => showPopupMenu(exportMenuEl, "btn-export"),
   toggle_source: () => toggleSource(),
   find: () => openFind(false),
@@ -1067,6 +1081,31 @@ function wireShortcuts(): void {
       }
 
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.shiftKey && !e.altKey) {
+        if (e.key === "PageDown") {
+          e.preventDefault();
+          stepTab(1);
+          return;
+        }
+        if (e.key === "PageUp") {
+          e.preventDefault();
+          stepTab(-1);
+          return;
+        }
+      }
+
+      if (e.altKey && !mod && !e.shiftKey && !e.getModifierState?.("AltGraph")) {
+        const k = eventKey(e);
+        const digit =
+          /^Digit([1-9])$/.exec(e.code)?.[1] ??
+          (!/^Numpad/.test(e.code) && k >= "1" && k <= "9" && k.length === 1 ? k : null);
+        if (digit) {
+          e.preventDefault();
+          jumpToTab(Number(digit));
+          return;
+        }
+      }
+
       if (!mod) return;
       if (
         !e.shiftKey && !e.altKey &&
