@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Salva",
   "settings.shortcut.saveAs": "Salva con nome",
   "settings.shortcut.closeTab": "Chiudi scheda",
+  "settings.shortcut.nextTab": "Scheda successiva",
+  "settings.shortcut.prevTab": "Scheda precedente",
   "settings.shortcut.export": "Esporta in HTML / PDF",
   "settings.shortcut.toggleSource": "Passa alla vista sorgente",
   "settings.shortcut.find": "Trova",

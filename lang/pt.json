@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Salvar",
   "settings.shortcut.saveAs": "Salvar como",
   "settings.shortcut.closeTab": "Fechar aba",
+  "settings.shortcut.nextTab": "Próxima aba",
+  "settings.shortcut.prevTab": "Aba anterior",
   "settings.shortcut.export": "Exportar para HTML / PDF",
   "settings.shortcut.toggleSource": "Alternar vista de código-fonte",
   "settings.shortcut.find": "Localizar",

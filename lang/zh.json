@@ -142,6 +142,8 @@
   "settings.shortcut.save": "保存",
   "settings.shortcut.saveAs": "另存为",
   "settings.shortcut.closeTab": "关闭标签页",
+  "settings.shortcut.nextTab": "下一个标签页",
+  "settings.shortcut.prevTab": "上一个标签页",
   "settings.shortcut.export": "导出为 HTML / PDF",
   "settings.shortcut.toggleSource": "切换源码视图",
   "settings.shortcut.find": "查找",

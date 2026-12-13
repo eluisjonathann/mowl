@@ -225,6 +225,9 @@ About می‌گذارد. این تنها لحظه‌ای است که Mowl خود
 | ذخیره                             | `Ctrl/Cmd+S`       |
 | ذخیره با نام                      | `Ctrl/Cmd+Shift+S` |
 | بستن زبانه                        | `Ctrl/Cmd+W`       |
+| زبانه بعدی                       | `Ctrl+Tab` / `Ctrl/Cmd+PageDown` |
+| زبانه قبلی                       | `Ctrl+Shift+Tab` / `Ctrl/Cmd+PageUp` |
+| رفتن به زبانه ۱–۸ / آخرین زبانه   | `Alt+1`–`9` |
 | خروجی (HTML / PDF)                | `Ctrl/Cmd+E`       |
 | تعویض نمای منبع                   | `Ctrl/Cmd+Shift+C` |
 | جست‌وجو                           | `Ctrl/Cmd+F`       |

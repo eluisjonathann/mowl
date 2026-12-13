@@ -228,6 +228,9 @@ want to change) — updates never touch these files. To add or fix a language, c
 | Save                         | `Ctrl/Cmd+S`       |
 | Save As                      | `Ctrl/Cmd+Shift+S` |
 | Close tab                    | `Ctrl/Cmd+W`       |
+| Next tab                     | `Ctrl+Tab` / `Ctrl/Cmd+PageDown` |
+| Previous tab                 | `Ctrl+Shift+Tab` / `Ctrl/Cmd+PageUp` |
+| Switch to tab 1–8 / last tab | `Alt+1`–`9`        |
 | Export (HTML / PDF)          | `Ctrl/Cmd+E`       |
 | Toggle source view           | `Ctrl/Cmd+Shift+C` |
 | Find                         | `Ctrl/Cmd+F`       |

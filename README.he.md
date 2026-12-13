@@ -208,6 +208,9 @@ automatically** או עם `auto_check_updates = false`. ב־**Settings ← Syste
 | שמירה                     | `Ctrl/Cmd+S`       |
 | שמירה בשם                 | `Ctrl/Cmd+Shift+S` |
 | סגירת לשונית              | `Ctrl/Cmd+W`       |
+| הלשונית הבאה              | `Ctrl+Tab` / `Ctrl/Cmd+PageDown` |
+| הלשונית הקודמת            | `Ctrl+Shift+Tab` / `Ctrl/Cmd+PageUp` |
+| מעבר ללשונית 1–8 / האחרונה | `Alt+1`–`9` |
 | ייצוא (HTML / PDF)        | `Ctrl/Cmd+E`       |
 | החלפת תצוגת מקור          | `Ctrl/Cmd+Shift+C` |
 | חיפוש                     | `Ctrl/Cmd+F`       |

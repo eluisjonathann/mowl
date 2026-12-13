@@ -142,6 +142,8 @@
   "settings.shortcut.save": "שמירה",
   "settings.shortcut.saveAs": "שמירה בשם",
   "settings.shortcut.closeTab": "סגירת לשונית",
+  "settings.shortcut.nextTab": "הלשונית הבאה",
+  "settings.shortcut.prevTab": "הלשונית הקודמת",
   "settings.shortcut.export": "ייצוא ל-HTML / PDF",
   "settings.shortcut.toggleSource": "החלפת תצוגת מקור",
   "settings.shortcut.find": "חיפוש",

@@ -142,6 +142,8 @@
   "settings.shortcut.save": "सहेजें",
   "settings.shortcut.saveAs": "इस रूप में सहेजें",
   "settings.shortcut.closeTab": "टैब बंद करें",
+  "settings.shortcut.nextTab": "अगला टैब",
+  "settings.shortcut.prevTab": "पिछला टैब",
   "settings.shortcut.export": "HTML / PDF में निर्यात करें",
   "settings.shortcut.toggleSource": "स्रोत दृश्य बदलें",
   "settings.shortcut.find": "खोजें",

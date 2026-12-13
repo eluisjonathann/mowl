@@ -213,6 +213,9 @@
 | حفظ                     | `Ctrl/Cmd+S`       |
 | حفظ باسم                | `Ctrl/Cmd+Shift+S` |
 | إغلاق اللسان            | `Ctrl/Cmd+W`       |
+| اللسان التالي            | `Ctrl+Tab` / `Ctrl/Cmd+PageDown` |
+| اللسان السابق            | `Ctrl+Shift+Tab` / `Ctrl/Cmd+PageUp` |
+| الانتقال إلى اللسان 1–8 / الأخير | `Alt+1`–`9` |
 | تصدير (HTML / PDF)      | `Ctrl/Cmd+E`       |
 | تبديل عرض المصدر        | `Ctrl/Cmd+Shift+C` |
 | بحث                     | `Ctrl/Cmd+F`       |

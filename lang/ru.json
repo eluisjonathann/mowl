@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Сохранить",
   "settings.shortcut.saveAs": "Сохранить как",
   "settings.shortcut.closeTab": "Закрыть вкладку",
+  "settings.shortcut.nextTab": "Следующая вкладка",
+  "settings.shortcut.prevTab": "Предыдущая вкладка",
   "settings.shortcut.export": "Экспорт в HTML / PDF",
   "settings.shortcut.toggleSource": "Переключить вид исходного кода",
   "settings.shortcut.find": "Найти",

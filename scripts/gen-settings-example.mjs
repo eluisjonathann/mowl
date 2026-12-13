@@ -46,8 +46,8 @@ auto_check_updates = true    # look for a newer release at startup, at most once
 # Also editable in the settings screen: click a field, then press the new keys.
 # Format: optional Mod / Alt / Shift, then one key — "Mod+Shift+S". Mod is Ctrl
 # (or Cmd on macOS). A shortcut needs Mod or Alt (or be an F-key); Ctrl+0..7,
-# Ctrl+K and the clipboard/undo keys are fixed. Invalid entries fall back to the
-# default.
+# Ctrl+K, Alt+1..9 and the clipboard/undo keys are fixed. Invalid entries fall
+# back to the default.
 
 [shortcuts]
 new_tab = "Mod+N"
@@ -55,6 +55,8 @@ open = "Mod+O"
 save = "Mod+S"
 save_as = "Mod+Shift+S"
 close_tab = "Mod+W"
+next_tab = "Mod+Tab"
+prev_tab = "Mod+Shift+Tab"
 export = "Mod+E"
 toggle_source = "Mod+Shift+C"
 find = "Mod+F"

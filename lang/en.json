@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Save",
   "settings.shortcut.saveAs": "Save as",
   "settings.shortcut.closeTab": "Close tab",
+  "settings.shortcut.nextTab": "Next tab",
+  "settings.shortcut.prevTab": "Previous tab",
   "settings.shortcut.export": "Export HTML / PDF",
   "settings.shortcut.toggleSource": "Toggle source view",
   "settings.shortcut.find": "Find",

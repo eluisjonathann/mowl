@@ -142,6 +142,8 @@
   "settings.shortcut.save": "ذخیره",
   "settings.shortcut.saveAs": "ذخیره به‌عنوان",
   "settings.shortcut.closeTab": "بستن زبانه",
+  "settings.shortcut.nextTab": "زبانه بعدی",
+  "settings.shortcut.prevTab": "زبانه قبلی",
   "settings.shortcut.export": "خروجی HTML / PDF",
   "settings.shortcut.toggleSource": "تغییر نمای منبع",
   "settings.shortcut.find": "یافتن",

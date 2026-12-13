@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Enregistrer",
   "settings.shortcut.saveAs": "Enregistrer sous",
   "settings.shortcut.closeTab": "Fermer l’onglet",
+  "settings.shortcut.nextTab": "Onglet suivant",
+  "settings.shortcut.prevTab": "Onglet précédent",
   "settings.shortcut.export": "Exporter en HTML / PDF",
   "settings.shortcut.toggleSource": "Basculer vers la vue source",
   "settings.shortcut.find": "Rechercher",

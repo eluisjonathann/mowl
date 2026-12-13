@@ -142,6 +142,8 @@
   "settings.shortcut.save": "Guardar",
   "settings.shortcut.saveAs": "Guardar como",
   "settings.shortcut.closeTab": "Cerrar pestaña",
+  "settings.shortcut.nextTab": "Pestaña siguiente",
+  "settings.shortcut.prevTab": "Pestaña anterior",
   "settings.shortcut.export": "Exportar a HTML / PDF",
   "settings.shortcut.toggleSource": "Alternar vista de código fuente",
   "settings.shortcut.find": "Buscar",

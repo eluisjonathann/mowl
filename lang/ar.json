@@ -142,6 +142,8 @@
   "settings.shortcut.save": "حفظ",
   "settings.shortcut.saveAs": "حفظ باسم",
   "settings.shortcut.closeTab": "إغلاق التبويب",
+  "settings.shortcut.nextTab": "التبويب التالي",
+  "settings.shortcut.prevTab": "التبويب السابق",
   "settings.shortcut.export": "تصدير HTML / PDF",
   "settings.shortcut.toggleSource": "تبديل عرض المصدر",
   "settings.shortcut.find": "بحث",

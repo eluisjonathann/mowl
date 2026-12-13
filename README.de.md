@@ -246,6 +246,9 @@ und schicke einen Pull Request; siehe [`lang/README.md`](lang/README.md).
 | Speichern                        | `Strg/Cmd+S`       |
 | Speichern unter                  | `Strg/Cmd+Shift+S` |
 | Tab schließen                    | `Strg/Cmd+W`       |
+| Nächster Tab                     | `Strg+Tab` / `Strg/Cmd+Bild↓` |
+| Vorheriger Tab                   | `Strg+Shift+Tab` / `Strg/Cmd+Bild↑` |
+| Zu Tab 1–8 / letztem Tab wechseln | `Alt+1`–`9`       |
 | Export (HTML / PDF)              | `Strg/Cmd+E`       |
 | Quelltextansicht umschalten      | `Strg/Cmd+Shift+C` |
 | Suchen                           | `Strg/Cmd+F`       |
