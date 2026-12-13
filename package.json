@@ -1,13 +1,15 @@
 {
   "name": "mowl",
   "private": true,
-  "version": "2.3.2",
+  "version": "2.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "sign-release": "node scripts/sign-release.mjs",
+    "check-lang": "node scripts/check-lang.mjs",
+    "pack-lang": "node scripts/pack-lang.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

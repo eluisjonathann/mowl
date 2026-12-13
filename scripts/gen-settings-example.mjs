@@ -20,7 +20,7 @@ const CONTENT = `# Mowl — example configuration
 # All of these can also be changed from the in-app settings screen (the settings
 # button in the toolbar, or Ctrl/Cmd+,).
 
-language = "system"         # "system" (follow the OS) | "en" | "de"
+language = "system"         # "system" (follow the OS) | a language code: "en", "de", "es", …
 theme = "system"            # "system" | "light" | "dark" | a theme file name from the Themes folder, e.g. "github-dark"
 direction = "ltr"           # "ltr" | "rtl" — default for new tabs (each file keeps its own direction)
 spellcheck = true           # spell-check squiggles in the WYSIWYG editor

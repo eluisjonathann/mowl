@@ -6,7 +6,7 @@ use tauri::State;
 use crate::settings::Settings;
 use crate::shell_integration::{self, OpenWithStatus};
 use crate::update::{self, PreparedUpdate, UpdateInfo};
-use crate::{assets, export, file_arg, mdfmt, themes, AppState};
+use crate::{assets, export, file_arg, langs, mdfmt, themes, AppState};
 
 #[derive(Serialize)]
 pub struct SettingsPayload {
@@ -50,6 +50,23 @@ pub fn save_settings(state: State<AppState>, settings: Settings) -> Result<(), S
 pub fn list_themes(state: State<AppState>) -> Vec<themes::Theme> {
     let dir = state.store.lock().unwrap().path.parent().map(|p| p.join("Themes"));
     themes::list(dir.as_deref())
+}
+
+/// The language files in the `lang` folder next to `settings.toml` (see langs.rs).
+#[tauri::command]
+pub fn load_languages(state: State<AppState>) -> Vec<langs::LangFile> {
+    let path = state.store.lock().unwrap().path.clone();
+    langs::dir(&path).map(|d| langs::load(&d)).unwrap_or_default()
+}
+
+/// Fetch newer language files from the latest release. `true` if any changed.
+#[tauri::command]
+pub async fn sync_languages(state: State<'_, AppState>) -> Result<bool, String> {
+    let path = state.store.lock().unwrap().path.clone();
+    let Some(dir) = langs::dir(&path) else { return Ok(false) };
+    tauri::async_runtime::spawn_blocking(move || update::sync_languages(&dir))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 /// Colours the native title bar (Windows 11): `caption` / `text` are "#rrggbb"

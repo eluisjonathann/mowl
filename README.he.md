@@ -174,10 +174,20 @@ Mowl פונה לאינטרנט מעצמו — אפשר לכבות זאת ב־**S
 automatically** או עם `auto_check_updates = false`. ב־**Settings ← System** יש גם
 כפתור *Check now*.
 
-### 🌍 אנגלית וגרמנית
+### 🌍 שפות
 
-הממשק זמין ב**אנגלית ובגרמנית**, ועוקב אחר שפת המערכת כברירת מחדל
-(`language = "system" | "en" | "de"`, ניתן להחלפה במסך ההגדרות).
+הממשק זמין ב-13 שפות: English · Deutsch · Español · Français · Italiano · Português · Русский · Українська · 简体中文 · हिन्दी · العربية · فارسی · עברית. הוא עוקב אחר שפת המערכת כברירת מחדל
+(`language = "system"` או קוד כמו `"de"`, ניתן להחלפה במסך ההגדרות).
+
+> **הערה:** אנגלית וגרמנית נכתבו ידנית. שאר השפות נוצרו בידי בינה מלאכותית
+> ועלולות להכיל טעויות (הספרדית היא תרומה של הקהילה). תיקונים יתקבלו בברכה.
+
+הטקסטים אינם חלק מהתוכנה: כל שפה היא קובץ קטן בתיקיית `lang` שלצד `Mowl.exe`
+(`de.json`, `es.json`, …), ש-Mowl מוריד מהגרסה האחרונה (`lang.zip`, חתום) ומשאיר
+מעודכן. שינויים אישיים שלכם שייכים ל-`<code>.user.json` (למשל `lang/de.user.json`) —
+עדכונים לעולם לא נוגעים בקבצים אלה. כדי להוסיף או לתקן שפה, העתיקו את
+[`lang/en.json`](lang/en.json) ושלחו pull request; ראו [`lang/README.md`](lang/README.md).
+
 
 ## Screenshots
 
@@ -241,7 +251,7 @@ automatically** או עם `auto_check_updates = false`. ב־**Settings ← Syste
 אמת (הערות ה־`#` נשארות באנגלית, כמו בקובץ):
 
 ```toml
-language = "system"         # system (follow the OS) | en | de
+language = "system"         # system (follow the OS) | a language code: en, de, es, fr, …
 theme = "system"            # system | light | dark | a theme file name, e.g. "github-dark"
 direction = "ltr"           # ltr | rtl  (default for new tabs; direction is per file)
 spellcheck = true

@@ -1,6 +1,6 @@
 [package]
 name = "mowl"
-version = "2.3.2"
+version = "2.4.0"
 description = "Mowl - a minimalist WYSIWYG Markdown editor"
 authors = ["naderi"]
 edition = "2021"
@@ -31,6 +31,8 @@ ureq = { version = "3", default-features = false, features = ["native-tls", "jso
 semver = "1"
 base64 = "0.22"
 minisign-verify = "0.2"
+# lang.zip from the release (update.rs)
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [profile.release]
 codegen-units = 1

@@ -189,10 +189,22 @@ About می‌گذارد. این تنها لحظه‌ای است که Mowl خود
 `auto_check_updates = false` خاموشش کنید. در **Settings ← System** دکمهٔ *Check now*
 هم هست.
 
-### 🌍 انگلیسی و آلمانی
+### 🌍 زبان‌ها
 
-رابط برنامه به **انگلیسی و آلمانی** در دسترس است و به‌طور پیش‌فرض از زبان
-سیستم پیروی می‌کند (`language = "system" | "en" | "de"`، قابل‌تغییر در تنظیمات).
+رابط برنامه به ۱۳ زبان در دسترس است: English · Deutsch · Español · Français · Italiano · Português · Русский · Українська · 简体中文 · हिन्दी · العربية · فارسی · עברית. به‌طور پیش‌فرض از زبان سیستم
+پیروی می‌کند (`language = "system"` یا کدی مانند `"de"`، قابل‌تغییر در تنظیمات).
+
+> **توجه:** انگلیسی و آلمانی دستی نوشته شده‌اند. زبان‌های دیگر با هوش مصنوعی
+> تولید شده‌اند و ممکن است اشتباه داشته باشند (اسپانیایی از جامعه کاربران است).
+> اصلاحات شما بسیار ارزشمند است.
+
+متن‌ها بخشی از برنامه نیستند: هر زبان یک فایل کوچک در پوشه `lang` کنار
+`Mowl.exe` است (`de.json`، `es.json`، …) که Mowl آن را از آخرین انتشار
+(`lang.zip`، امضاشده) دریافت و به‌روز نگه می‌دارد. تغییرات شخصی خود را در
+`<code>.user.json` بگذارید (مثلاً `lang/de.user.json`) — به‌روزرسانی‌ها به این
+فایل‌ها دست نمی‌زنند. برای افزودن یا اصلاح یک زبان، [`lang/en.json`](lang/en.json)
+را کپی کنید و یک pull request بفرستید؛ [`lang/README.md`](lang/README.md) را ببینید.
+
 
 ## Screenshots
 
@@ -259,7 +271,7 @@ About می‌گذارد. این تنها لحظه‌ای است که Mowl خود
 می‌مانند):
 
 ```toml
-language = "system"         # system (follow the OS) | en | de
+language = "system"         # system (follow the OS) | a language code: en, de, es, fr, …
 theme = "system"            # system | light | dark | a theme file name, e.g. "github-dark"
 direction = "ltr"           # ltr | rtl  (default for new tabs; direction is per file)
 spellcheck = true

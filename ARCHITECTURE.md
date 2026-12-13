@@ -50,7 +50,7 @@ portable native shell using the OS WebView instead of bundling Chromium.
 | `src/highlight-mark.ts` | `==highlighted text==`: micromark/mdast extension (modelled on GFM strikethrough), `highlight` mark schema, input rule, `Ctrl+Alt+H`. The selection-toolbar button is added in `editor.ts`; HTML export/print uses comrak's `highlight` extension. |
 | `src/emoji.ts` | `:shortcode:` input rule (`$prose`, same class as `find.ts`) + `EmojiPicker` popup (`#emoji-picker`, `Ctrl/Cmd+.`), backend‑agnostic like `find-bar.ts`. |
 | `src/emoji-data.ts` | Hand‑curated ~230 common emoji (glyph + shortcode + keywords) and alias map. Native Unicode only, no dependency. |
-| `src/i18n.ts` | Tiny in‑app i18n. `DICT` (en + de), `t(key, vars)`, `setLang`/`onLangChange`, `applyStaticI18n()` (walks `data-i18n*` attrs). Leaf module — no app imports. Covers Mowl's chrome + the editor placeholder; Crepe's own micro‑UI stays English. |
+| `src/i18n.ts` | Tiny in‑app i18n. Only English (`lang/en.json`) is compiled in; every other language comes from the `lang` folder next to the exe via `setLanguages()` (`<code>.json` + the user's `<code>.user.json` on top). `t(key, vars)`, `setLang`/`onLangChange`, `availableLanguages()`, `applyStaticI18n()` (walks `data-i18n*` attrs). Leaf module — no app imports. Covers Mowl's chrome + the editor placeholder; Crepe's own micro‑UI stays English. |
 | `src/settings-panel.ts` | The settings GUI (`#settings-panel`, `Ctrl/Cmd+,` or the gear button). Full‑screen overlay that flips in over the editor; one control per hand‑editable `settings.toml` key. "Dumb" — reports each change via `onChange`; `main.ts` owns the object, the apply‑functions and the debounced save. |
 | `src/markdown-serializer.ts` | `remarkStringifyOptionsCtx` tweaks: bullet‑list marker (`*`/`-`/`+`) and link/image handlers that stop `&` in URLs being escaped. Applied in `Editor.init` via `crepe.editor.config`. |
 | `src/find.ts` | `$prose` plugin for WYSIWYG find: scans text nodes for the query, decorates matches, exposes state via `findKey`. |
@@ -196,7 +196,7 @@ handled in `wireShortcuts()` ahead of find-bar / quit-on-escape.
    `settingsPanel.onChange` handler that runs the same apply‑function.
 
 ### A translatable string
-1. Add the key to `EN` (and its German text to `DE`) in `src/i18n.ts`.
+1. Add the key to `lang/en.json` (the only file the code is typed against) and its German text to `lang/de.json`. Other languages fall back to English until someone translates the key; `pnpm check-lang` lists what is missing.
 2. Static markup in `index.html`: `data-i18n` / `data-i18n-title` /
    `data-i18n-aria` — picked up by `applyStaticI18n()` on boot and on every
    language change.
@@ -274,6 +274,20 @@ Toolchain: Rust stable (MSVC on Windows) + VS Build Tools + Windows SDK; Node 20
 purpose. It builds all five targets and opens a draft GitHub release. Bump
 `version` in **both** `package.json` and `src-tauri/tauri.conf.json` first.
 
+### Languages (`lang/`)
+
+`lang/<code>.json` are flat `"key": "text"` files (plus `"_name"`, the language's own name).
+`src-tauri/src/langs.rs` finds them next to `settings.toml` (`load_languages`; debug
+builds honour `MOWL_LANG_DIR`); `<code>.user.json` overrides single texts and is never
+written by Mowl. The exe contains English only. `update::sync_languages` (portable and
+installed copies, after each update check and on a first start without languages)
+downloads the release asset `lang.zip` + `lang.zip.sig`, verifies it with the same key
+as the exe and unpacks flat `<code>.json` entries only; `lang/.stamp` holds the asset's
+id/size/upload time so an unchanged zip is not fetched again. A translation fix therefore
+needs no new version: `pnpm pack-lang` (zip + signature in `release/`), then
+`gh release upload v<current> release/lang.zip release/lang.zip.sig --clobber`. Scoop
+gets `lang.zip` through its manifest instead (see the release checklist below).
+
 ### Releases and updates
 
 Windows builds can update themselves (`src-tauri/src/update.rs`, UI in
@@ -298,6 +312,12 @@ matches this install → verify its minisign signature against `src-tauri/update
    from `~/.tauri/mowl-updater.key`)
 3. Without a `.sig` the app still reports the new version but only offers the
    release page.
+4. Every release also carries `lang.zip` + `lang.zip.sig` (`pnpm pack-lang`; sign key
+   as for the exe). Without them the languages simply stay as they are.
+5. Scoop manifest: add `lang.zip` as a second `url`/`hash` (it unpacks into `lang`);
+   do **not** persist `lang` (it would freeze the translations). The user's
+   `lang*.user.json` survive updates through `pre_uninstall` (copy to
+   `$persist_dirlang`) and `post_install` (copy back).
 
 **Keys.** `src-tauri/updater.pub` (committed) is the public half. The private
 key lives outside the repo (`~/.tauri/mowl-updater.key`) and as the GitHub

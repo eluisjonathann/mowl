@@ -208,11 +208,24 @@ Internet geht — abschaltbar unter **Einstellungen → System → Automatisch n
 Updates suchen** oder mit `auto_check_updates = false`. Unter **Einstellungen → System** gibt es
 außerdem den Knopf *Jetzt prüfen*.
 
-### 🌍 English und Deutsch
+### 🌍 Sprachen
 
-Die Oberfläche gibt es auf **Englisch und Deutsch** und folgt standardmäßig der
-Systemsprache (`language = "system" | "en" | "de"`, umschaltbar in den
-Einstellungen).
+Die Oberfläche gibt es in 13 Sprachen: English · Deutsch · Español · Français · Italiano · Português · Русский · Українська · 简体中文 · हिन्दी · العربية · فارسی · עברית. Sie folgt standardmäßig der
+Systemsprache (`language = "system"` oder ein Code wie `"de"`, umschaltbar in
+den Einstellungen).
+
+> **Hinweis:** Englisch und Deutsch sind von Hand geschrieben. Die übrigen
+> Sprachen wurden von einer KI erzeugt und können Fehler enthalten (Spanisch
+> stammt von der Community). Korrekturen sind sehr willkommen.
+
+Die Texte sind nicht Teil des Programms: Jede Sprache ist eine kleine Datei im
+Ordner `lang` neben der `Mowl.exe` (`de.json`, `es.json`, …). Mowl holt sie aus
+dem neuesten Release (`lang.zip`, signiert) und hält sie aktuell. Eigene
+Änderungen gehören in `<Code>.user.json` (z. B. `lang/de.user.json` nur mit den
+Texten, die du ändern willst) — Updates fassen diese Dateien nie an. Um eine
+Sprache hinzuzufügen oder zu verbessern, kopiere [`lang/en.json`](lang/en.json)
+und schicke einen Pull Request; siehe [`lang/README.md`](lang/README.md).
+
 
 ## Screenshots
 
@@ -281,7 +294,7 @@ Abschnitt ist für die Bearbeitung von Hand gedacht und wird live neu geladen
 (die `#`‑Kommentare bleiben auf Englisch, wie in der Datei):
 
 ```toml
-language = "system"         # system (follow the OS) | en | de
+language = "system"         # system (follow the OS) | a language code: en, de, es, fr, …
 theme = "system"            # system | light | dark | a theme file name, e.g. "github-dark"
 direction = "ltr"           # ltr | rtl  (default for new tabs; direction is per file)
 spellcheck = true

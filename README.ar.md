@@ -178,10 +178,21 @@
 يمكن إيقافها من **Settings ← System ← Check for updates automatically** أو بـ
 `auto_check_updates = false`. وفي **Settings ← System** أيضًا زرّ *Check now*.
 
-### 🌍 الإنجليزية والألمانية
+### 🌍 اللغات
 
-واجهة التطبيق متوفّرة بالإنجليزية والألمانية، وتتبع لغة النظام افتراضيًّا
-(`language = "system" | "en" | "de"`، قابلة للتبديل من صفحة الإعدادات).
+تتوفّر الواجهة بـ 13 لغة: English · Deutsch · Español · Français · Italiano · Português · Русский · Українська · 简体中文 · हिन्दी · العربية · فارسی · עברית. وتتبع لغة النظام افتراضيًّا
+(`language = "system"` أو رمز مثل `"de"`، قابلة للتبديل من صفحة الإعدادات).
+
+> **ملاحظة:** الإنجليزية والألمانية مكتوبتان يدويًّا. أمّا اللغات الأخرى فقد
+> أُنشئت بالذكاء الاصطناعي وقد تحتوي على أخطاء (الإسبانية مساهمة من المجتمع).
+> التصحيحات موضع ترحيب كبير.
+
+النصوص ليست جزءًا من البرنامج: كل لغة ملف صغير في المجلد `lang` بجوار `Mowl.exe`
+(`de.json`، `es.json`، …)، يجلبه Mowl من أحدث إصدار (`lang.zip`، موقَّع) ويُبقيه
+محدَّثًا. ضع تعديلاتك الخاصة في `<code>.user.json` (مثل `lang/de.user.json`) — لا تمسّ
+التحديثات هذه الملفات أبدًا. لإضافة لغة أو تحسينها انسخ [`lang/en.json`](lang/en.json)
+وأرسل pull request؛ راجع [`lang/README.md`](lang/README.md).
+
 
 ## Screenshots
 
@@ -245,7 +256,7 @@
 تحميله مباشرةً (تبقى تعليقات `#` بالإنجليزية كما في الملفّ):
 
 ```toml
-language = "system"         # system (follow the OS) | en | de
+language = "system"         # system (follow the OS) | a language code: en, de, es, fr, …
 theme = "system"            # system | light | dark | a theme file name, e.g. "github-dark"
 direction = "ltr"           # ltr | rtl  (default for new tabs; direction is per file)
 spellcheck = true

@@ -14,6 +14,12 @@
 //!   * Scoop / MSI / dev builds are only *reported*: their package manager (or
 //!     the build tree) owns the files, so Mowl must not rewrite them.
 //!
+//! Language files ride along: `sync_languages()` fetches `lang.zip` (+ `.sig`,
+//! same key) from the latest release into the `lang` folder, in portable and
+//! installed mode only. They change independently of the exe — a translation fix
+//! just re-uploads `lang.zip` to the current release — so a "stamp" of the
+//! asset (id, size, upload time) tells whether the files here are current.
+//!
 //! On other platforms the feature is reported as unsupported.
 
 use serde::Serialize;
@@ -72,6 +78,8 @@ mod imp {
     const RELEASES_URL: &str = "https://api.github.com/repos/naderi/mowl/releases/latest";
     const PUBLIC_KEY: &str = include_str!("../updater.pub");
     const PORTABLE_ASSET: &str = "Mowl.exe";
+    const LANG_ASSET: &str = "lang.zip";
+    const LANG_STAMP: &str = ".stamp";
     const MAX_DOWNLOAD: u64 = 256 * 1024 * 1024;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -80,6 +88,10 @@ mod imp {
         name: String,
         browser_download_url: String,
         size: u64,
+        #[serde(default)]
+        id: u64,
+        #[serde(default)]
+        updated_at: String,
     }
 
     #[derive(Debug, Deserialize)]
@@ -361,6 +373,85 @@ mod imp {
         Ok(PreparedUpdate { version: latest.to_string(), mode: mode.name().to_string() })
     }
 
+    // --- language files ------------------------------------------------------------
+
+    /// Unpack the language files of `lang.zip` into `dir`. Only flat `<code>.json`
+    /// entries (optionally under `lang/`) are taken — never a `.user.json`, a
+    /// path with folders, or anything oversized — so a zip cannot write elsewhere
+    /// or overwrite the user's own files. Returns the number of files written.
+    pub(super) fn extract_languages(zip_bytes: &[u8], dir: &Path) -> Result<usize, String> {
+        let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes))
+            .map_err(|e| format!("lang.zip is not a zip file: {e}"))?;
+        let mut written = 0;
+        for i in 0..archive.len() {
+            let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
+            if entry.is_dir() {
+                continue;
+            }
+            let name = entry.name().replace('\\', "/");
+            let file = name.strip_prefix("lang/").unwrap_or(&name);
+            let Some((_, false)) = crate::langs::parse_name(file) else { continue };
+            let mut text = Vec::new();
+            entry
+                .by_ref()
+                .take(crate::langs::MAX_FILE + 1)
+                .read_to_end(&mut text)
+                .map_err(|e| format!("cannot unpack {file}: {e}"))?;
+            if text.len() as u64 > crate::langs::MAX_FILE {
+                continue;
+            }
+            // only well-formed files replace what is there
+            if !std::str::from_utf8(&text).ok().and_then(crate::langs::parse).is_some() {
+                continue;
+            }
+            write_atomic(&dir.join(file.to_ascii_lowercase()), &text)?;
+            written += 1;
+        }
+        if written == 0 {
+            return Err("lang.zip contains no language files".to_string());
+        }
+        Ok(written)
+    }
+
+    /// Bring the language files in `dir` up to date with the latest release.
+    /// `Ok(true)` if files were written, `Ok(false)` if nothing was to do (already
+    /// current, nothing published, or an install Mowl must not write to).
+    pub fn sync_languages(dir: &Path) -> Result<bool, String> {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        if !matches!(detect_mode(&exe), Mode::Portable | Mode::Installed) {
+            return Ok(false); // Scoop and friends deliver lang.zip themselves
+        }
+        if fs::create_dir_all(dir).is_err() || !dir_writable(dir) {
+            return Ok(false);
+        }
+        let agent = agent();
+        let release = fetch_release(&agent)?;
+        let sig_name = format!("{LANG_ASSET}.sig");
+        let find = |n: &str| release.assets.iter().find(|a| a.name == n);
+        let (Some(zip), Some(sig)) = (find(LANG_ASSET), find(&sig_name)) else {
+            return Ok(false); // this release carries no language files
+        };
+
+        let stamp = format!("{}:{}:{}", zip.id, zip.size, zip.updated_at);
+        let stamp_file = dir.join(LANG_STAMP);
+        if fs::read_to_string(&stamp_file).is_ok_and(|s| s.trim() == stamp) && crate::langs::has_delivered(dir) {
+            return Ok(false);
+        }
+
+        let signature = agent
+            .get(&sig.browser_download_url)
+            .call()
+            .map_err(|e| format!("could not fetch the signature: {e}"))?
+            .body_mut()
+            .read_to_string()
+            .map_err(|e| e.to_string())?;
+        let data = download(&agent, &zip.browser_download_url, zip.size, |_, _| {})?;
+        verify_release_file(&data, &signature)?;
+        extract_languages(&data, dir)?;
+        write_atomic(&stamp_file, stamp.as_bytes())?;
+        Ok(true)
+    }
+
     // --- applying ------------------------------------------------------------------
 
     /// Re-check a staged file against its signature right before using it.
@@ -491,6 +582,38 @@ mod imp {
         }
 
         #[test]
+        fn unpacks_only_plain_language_files() {
+            use zip::write::SimpleFileOptions;
+            let mut buf = Vec::new();
+            {
+                let mut z = zip::ZipWriter::new(std::io::Cursor::new(&mut buf));
+                let o = SimpleFileOptions::default();
+                for (name, body) in [
+                    ("lang/de.json", r#"{"_name":"Deutsch"}"#),
+                    ("es.json", r#"{"_name":"Español"}"#),
+                    ("lang/de.user.json", r#"{"a":"overwritten!"}"#), // must be ignored
+                    ("lang/../evil.json", r#"{"_name":"x"}"#),
+                    ("lang/sub/fr.json", r#"{"_name":"x"}"#),
+                    ("lang/broken.json", "nope"),
+                    ("lang/readme.txt", "hi"),
+                ] {
+                    z.start_file(name, o).unwrap();
+                    z.write_all(body.as_bytes()).unwrap();
+                }
+                z.finish().unwrap();
+            }
+            let dir = std::env::temp_dir().join(format!("mowl-langzip-{}", std::process::id()));
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("de.user.json"), r#"{"a":"mine"}"#).unwrap();
+            assert_eq!(extract_languages(&buf, &dir).unwrap(), 2);
+            assert!(dir.join("de.json").is_file() && dir.join("es.json").is_file());
+            assert_eq!(fs::read_to_string(dir.join("de.user.json")).unwrap(), r#"{"a":"mine"}"#);
+            assert!(!dir.join("evil.json").exists() && !dir.join("fr.json").exists());
+            assert!(extract_languages(b"not a zip", &dir).is_err());
+            let _ = fs::remove_dir_all(&dir);
+        }
+
+        #[test]
         fn compares_versions_semantically() {
             let v = |s: &str| parse_version(s).unwrap();
             assert!(v("v1.10.0") > v("1.9.9"));
@@ -521,7 +644,7 @@ mod imp {
 }
 
 #[cfg(windows)]
-pub use imp::{check, cleanup_old, install, prepare};
+pub use imp::{check, cleanup_old, install, prepare, sync_languages};
 
 /// Whether this build can check for and apply updates.
 pub const fn supported() -> bool {
@@ -544,6 +667,9 @@ mod other {
         Err(NO.into())
     }
     pub fn cleanup_old() {}
+    pub fn sync_languages(_: &std::path::Path) -> Result<bool, String> {
+        Ok(false)
+    }
 }
 #[cfg(not(windows))]
-pub use other::{check, cleanup_old, install, prepare};
+pub use other::{check, cleanup_old, install, prepare, sync_languages};

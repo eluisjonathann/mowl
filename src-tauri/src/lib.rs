@@ -1,6 +1,7 @@
 mod assets;
 mod commands;
 mod export;
+mod langs;
 mod mdfmt;
 mod portable;
 mod settings;
@@ -98,6 +99,8 @@ pub fn run() {
             commands::open_with_status,
             commands::register_open_with,
             commands::unregister_open_with,
+            commands::load_languages,
+            commands::sync_languages,
             commands::update_supported,
             commands::check_for_update,
             commands::download_update,

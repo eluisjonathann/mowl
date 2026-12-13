@@ -36,6 +36,9 @@ import {
   setLang,
   onLangChange,
   applyStaticI18n,
+  setLanguages,
+  availableLanguages,
+  type LangFile,
   type LangPref,
 } from "./i18n";
 
@@ -48,7 +51,7 @@ interface WindowState {
 }
 
 interface Settings {
-  /** UI language: "system" (OS locale) | "en" | "de". */
+  /** UI language: "system" (OS locale) or the code of a language file, e.g. "en", "de". */
   language: LangPref;
   theme: ThemePref;
   /** Default writing direction for new tabs; per-file direction lives on each tab. */
@@ -129,6 +132,8 @@ const updater = new UpdateController({
     await flushSettings();
     return true;
   },
+  syncLanguages: () => syncLanguages(),
+  languagesMissing: () => availableLanguages().length <= 1,
 });
 
 let settings: Settings;
@@ -1270,9 +1275,24 @@ async function restoreTabs(): Promise<void> {
   tabBar.activate(tabBar.tabs[idx].id);
 }
 
+/** Read the language files next to the exe (de.json, de.user.json, …). */
+async function loadLanguages(): Promise<void> {
+  setLanguages(await invoke<LangFile[]>("load_languages").catch(() => []));
+}
+
+/** Ask the backend for newer language files; if there are any, use them right away. */
+async function syncLanguages(): Promise<void> {
+  const changed = await invoke<boolean>("sync_languages").catch(() => false);
+  if (!changed) return;
+  await loadLanguages();
+  settingsPanel.setLanguages();
+  setLang(settings.language ?? "system", true);
+}
+
 async function bootstrap(): Promise<void> {
   const payload = await invoke<SettingsPayload>("get_settings");
   settings = payload.settings;
+  await loadLanguages();
   settings.shortcuts = withDefaultShortcuts(settings.shortcuts);
   void updater.init().then(() => {
     settingsPanel.setUpdatesSupported(updater.supported);

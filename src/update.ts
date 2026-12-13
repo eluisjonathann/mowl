@@ -47,6 +47,10 @@ export interface UpdateHost {
   /** Ask about unsaved work and save app state before the app exits for an
    *  update. Resolves false if the user backed out. */
   prepareExit(): Promise<boolean>;
+  /** Fetch new language files from the latest release (they change independently of the exe). */
+  syncLanguages(): Promise<void>;
+  /** Only English is available: the language files have not been downloaded yet. */
+  languagesMissing(): boolean;
 }
 
 const DAY = 24 * 60 * 60;
@@ -93,6 +97,8 @@ export class UpdateController {
     this.#supported = await invoke<boolean>("update_supported").catch(() => false);
     this.render();
     if (!this.#supported || !this.#host.autoCheck()) return;
+    // first start of a bare exe: get the language files right away
+    if (this.#host.languagesMissing()) void this.#host.syncLanguages();
     const now = Math.floor(Date.now() / 1000);
     if (now - this.#host.lastCheck() < DAY) return;
     window.setTimeout(() => void this.check(true), 4000); // never compete with startup
@@ -139,6 +145,7 @@ export class UpdateController {
       this.#state = silent ? previous : { k: "error", message: String(e), info: null };
     }
     this.render();
+    void this.#host.syncLanguages();
   }
 
   async #download(): Promise<void> {

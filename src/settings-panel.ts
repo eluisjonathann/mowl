@@ -4,7 +4,7 @@
 // `onChange`; main.ts owns the settings object, the apply-functions and the
 // debounced save. App-managed keys (window geometry, open files) are not shown.
 
-import { t, type I18nKey } from "./i18n";
+import { availableLanguages, t, type I18nKey } from "./i18n";
 import {
   formatShortcut,
   isAssignable,
@@ -72,8 +72,6 @@ const SECTIONS: Section[] = [
         label: "settings.language",
         options: [
           { value: "system", label: "settings.language.system" },
-          { value: "en", label: "settings.language.en" },
-          { value: "de", label: "settings.language.de" },
         ],
       },
       {
@@ -261,6 +259,12 @@ export class SettingsPanel {
     } else {
       this.#syncOpenWith();
     }
+  }
+
+  /** The set of language files changed: list them again. */
+  setLanguages(): void {
+    this.#build();
+    this.refresh();
   }
 
   setThemes(list: { id: string; name: string }[]): void {
@@ -590,6 +594,15 @@ export class SettingsPanel {
         // list_marker options show the literal marker, not a translated label
         opt.textContent = f.key === "list_marker" ? o.value : t(o.label);
         sel.appendChild(opt);
+      }
+      if (f.key === "language") {
+        // every language file found next to the exe, named in its own language
+        for (const l of availableLanguages()) {
+          const opt = document.createElement("option");
+          opt.value = l.code;
+          opt.textContent = l.name;
+          sel.appendChild(opt);
+        }
       }
       if (f.key === "theme") {
         for (const th of colourThemes) {

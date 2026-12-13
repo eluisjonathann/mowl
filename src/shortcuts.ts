@@ -6,7 +6,7 @@
 // block types, Ctrl+K link, clipboard/undo — are not configurable, and the
 // capture UI refuses to bind over them.
 
-import { getLang } from "./i18n";
+import { t } from "./i18n";
 
 export type ShortcutAction =
   | "new_tab"
@@ -160,7 +160,7 @@ export function formatShortcut(binding: string | undefined): string {
   const p = binding ? parse(binding) : null;
   if (!p) return "—";
   const parts: string[] = [];
-  if (p.mod) parts.push(isMac() ? "Cmd" : getLang() === "de" ? "Strg" : "Ctrl");
+  if (p.mod) parts.push(isMac() ? "Cmd" : t("shortcut.ctrl"));
   if (p.alt) parts.push("Alt");
   if (p.shift) parts.push("Shift");
   parts.push(p.key);
