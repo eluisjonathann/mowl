@@ -137,7 +137,7 @@ const updater = new UpdateController({
 });
 
 let settings: Settings;
-let switching = false;
+let switching = 0;
 let sourceMode = false;
 let persistTimer: number | undefined;
 
@@ -154,11 +154,11 @@ function writeView(md: string, scrollTop = 0): void {
     sourceEl.scrollTop = scrollTop;
     return;
   }
-  switching = true;
+  switching++;
   editor.setContent(md);
   requestAnimationFrame(() => {
     editorHost.scrollTop = scrollTop;
-    switching = false;
+    switching = Math.max(0, switching - 1);
   });
 }
 
@@ -244,12 +244,16 @@ function applyThemeSetting(): void {
   applyTheme(settings.theme);
   const changed = editor.setColourCode(isColourTheme(settings.theme));
   if (changed && !sourceMode && /^\s*(```|~~~)/m.test(editor.getMarkdown())) {
-    switching = true;
-    void editor.reload().then(() => {
-      applyDirection(tabBar.active?.direction ?? "ltr");
-      editor.setSpellcheck(settings.spellcheck);
-      switching = false;
-    });
+    switching++;
+    void editor
+      .reload()
+      .then(() => {
+        applyDirection(tabBar.active?.direction ?? "ltr");
+        editor.setSpellcheck(settings.spellcheck);
+      })
+      .finally(() => {
+        switching = Math.max(0, switching - 1);
+      });
   }
 }
 
@@ -354,12 +358,16 @@ function markDirtyFromView(): void {
 function applyDiagramEngine(): void {
   setDiagramEngine(settings.diagram_engine);
   if (sourceMode || !/^\s*```\s*mermaid/im.test(editor.getMarkdown())) return;
-  switching = true;
-  void editor.reload().then(() => {
-    applyDirection(tabBar.active?.direction ?? "ltr");
-    editor.setSpellcheck(settings.spellcheck);
-    switching = false;
-  });
+  switching++;
+  void editor
+    .reload()
+    .then(() => {
+      applyDirection(tabBar.active?.direction ?? "ltr");
+      editor.setSpellcheck(settings.spellcheck);
+    })
+    .finally(() => {
+      switching = Math.max(0, switching - 1);
+    });
 }
 
 // Files that hold only a bare diagram (Pele.md, *.mmd) are shown as one ```mermaid block and written back without the fence.
@@ -416,7 +424,7 @@ tabBar.onCloseRequest = async (tab: Tab) => {
 };
 
 editor.onChange = () => {
-  if (switching || sourceMode) return;
+  if (switching > 0 || sourceMode) return;
   markDirtyFromView();
 };
 
@@ -460,13 +468,18 @@ settingsPanel.onChange = (key: SettingKey, value) => {
       if (isListMarker(settings.list_marker)) {
         editor.setListMarker(settings.list_marker);
         if (!sourceMode) {
-          switching = true;
-          void editor.reload().then(() => {
-            applyDirection(tabBar.active?.direction ?? "ltr");
-            editor.setSpellcheck(settings.spellcheck);
-            switching = false;
-            markDirtyFromView();
-          });
+          switching++;
+          void editor.reload().then(
+            () => {
+              applyDirection(tabBar.active?.direction ?? "ltr");
+              editor.setSpellcheck(settings.spellcheck);
+              switching = Math.max(0, switching - 1);
+              markDirtyFromView();
+            },
+            () => {
+              switching = Math.max(0, switching - 1);
+            },
+          );
         }
       }
       break;
@@ -1359,12 +1372,16 @@ async function bootstrap(): Promise<void> {
     if (now === drawnTheme) return;
     drawnTheme = now;
     if (sourceMode || !/^\s*```\s*mermaid/im.test(editor.getMarkdown())) return;
-    switching = true;
-    void editor.reload().then(() => {
-      applyDirection(tabBar.active?.direction ?? "ltr");
-      editor.setSpellcheck(settings.spellcheck);
-      switching = false;
-    });
+    switching++;
+    void editor
+      .reload()
+      .then(() => {
+        applyDirection(tabBar.active?.direction ?? "ltr");
+        editor.setSpellcheck(settings.spellcheck);
+      })
+      .finally(() => {
+        switching = Math.max(0, switching - 1);
+      });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // React to hand edits of settings.toml (the file watcher emits this).
@@ -1414,13 +1431,18 @@ async function bootstrap(): Promise<void> {
       settings.list_marker = ext.list_marker;
       editor.setListMarker(ext.list_marker);
       if (!sourceMode) {
-        switching = true;
-        void editor.reload().then(() => {
-          applyDirection(tabBar.active?.direction ?? "ltr");
-          editor.setSpellcheck(settings.spellcheck);
-          switching = false;
-          markDirtyFromView();
-        });
+        switching++;
+        void editor.reload().then(
+          () => {
+            applyDirection(tabBar.active?.direction ?? "ltr");
+            editor.setSpellcheck(settings.spellcheck);
+            switching = Math.max(0, switching - 1);
+            markDirtyFromView();
+          },
+          () => {
+            switching = Math.max(0, switching - 1);
+          },
+        );
       }
     }
   });
