@@ -146,6 +146,7 @@
   "settings.showWidthSlider": "Mostrar controle de largura de leitura na barra",
   "settings.sourceHighlight": "Realce de sintaxe na vista de código-fonte",
   "settings.sourceLineNumbers": "Mostrar números de linha e marcadores de alteração no modo código",
+  "settings.showActiveSyntax": "Mostrar marcadores Markdown no título ou formato ativo",
   "settings.diagramEngine": "Mecanismo de diagramas (blocos Mermaid)",
   "settings.diagramEngine.hint": "O Pele é pequeno e rápido e desenha com as cores do tema; se não conseguir desenhar um diagrama, o Mermaid assume.",
   "settings.diagramEngine.pele": "Pele (recomendado)",

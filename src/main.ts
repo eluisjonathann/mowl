@@ -70,6 +70,7 @@ interface Settings {
   show_path: boolean;
   source_highlight: boolean;
   source_line_numbers: boolean;
+  show_active_syntax: boolean;
   /** Engine for ```mermaid blocks: "pele" (falls back to Mermaid on failure) | "mermaid". */
   diagram_engine: DiagramEngine;
   /** Reopen the previous session's tabs on startup. */
@@ -231,6 +232,7 @@ function applyAppearance(): void {
   document.getElementById("app")?.classList.toggle("compact", !!settings.compact_ui);
   const mb = document.getElementById("menubar");
   if (mb) mb.hidden = !settings.show_menubar;
+  document.getElementById("app")?.classList.toggle("active-syntax", !!settings.show_active_syntax);
   applyColumn();
 }
 
@@ -574,6 +576,7 @@ settingsPanel.onChange = (key: SettingKey, value) => {
     case "accent":
     case "compact_ui":
     case "show_width_slider":
+    case "show_active_syntax":
       applyAppearance();
       break;
     // direction / quit_on_escape / quit_on_last_tab / open_last_session: no immediate effect
@@ -1778,6 +1781,7 @@ async function bootstrap(): Promise<void> {
     settings.quit_on_last_tab = ext.quit_on_last_tab;
     settings.show_path = ext.show_path;
     settings.source_highlight = ext.source_highlight;
+    settings.show_active_syntax = ext.show_active_syntax ?? false;
     sourceHl.setEnabled(settings.source_highlight);
     settings.source_line_numbers = ext.source_line_numbers ?? false;
     sourceGutter.setEnabled(settings.source_line_numbers);

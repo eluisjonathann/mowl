@@ -146,6 +146,7 @@
   "settings.showWidthSlider": "Показувати повзунок ширини читання на панелі",
   "settings.sourceHighlight": "Підсвічування синтаксису у вигляді вихідного коду",
   "settings.sourceLineNumbers": "Показувати номери рядків і позначки змін у режимі вихідного коду",
+  "settings.showActiveSyntax": "Показувати маркери Markdown для активного заголовка чи форматування",
   "settings.diagramEngine": "Рушій діаграм (блоки Mermaid)",
   "settings.diagramEngine.hint": "Pele невеликий і швидкий, малює в кольорах теми; якщо він не може намалювати діаграму, його замінює Mermaid.",
   "settings.diagramEngine.pele": "Pele (рекомендовано)",

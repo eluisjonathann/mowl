@@ -146,6 +146,7 @@
   "settings.showWidthSlider": "在工具栏中显示阅读列宽滑块",
   "settings.sourceHighlight": "源码视图中的语法高亮",
   "settings.sourceLineNumbers": "在源码视图中显示行号和修改标记",
+  "settings.showActiveSyntax": "在当前标题或格式文本旁显示 Markdown 语法提示",
   "settings.diagramEngine": "图表引擎（Mermaid 块）",
   "settings.diagramEngine.hint": "Pele 小巧快速，使用主题颜色绘制；如果它无法绘制某个图表，则由 Mermaid 接手。",
   "settings.diagramEngine.pele": "Pele（推荐）",

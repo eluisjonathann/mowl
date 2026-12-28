@@ -32,6 +32,7 @@ export interface PanelSettings {
   show_path: boolean;
   source_highlight: boolean;
   source_line_numbers: boolean;
+  show_active_syntax: boolean;
   diagram_engine: string;
   list_marker: string;
   editor_font: string;
@@ -117,6 +118,7 @@ const SECTIONS: Section[] = [
       { key: "show_width_slider", kind: "checkbox", label: "settings.showWidthSlider" },
       { key: "source_highlight", kind: "checkbox", label: "settings.sourceHighlight" },
       { key: "source_line_numbers", kind: "checkbox", label: "settings.sourceLineNumbers" },
+      { key: "show_active_syntax", kind: "checkbox", label: "settings.showActiveSyntax" },
       {
         key: "diagram_engine",
         kind: "select",

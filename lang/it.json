@@ -146,6 +146,7 @@
   "settings.showWidthSlider": "Mostra il cursore della larghezza di lettura nella barra",
   "settings.sourceHighlight": "Evidenziazione della sintassi nella vista sorgente",
   "settings.sourceLineNumbers": "Mostra numeri di riga e indicatori di modifica nella vista sorgente",
+  "settings.showActiveSyntax": "Mostra indicatori Markdown sul titolo o formato attivo",
   "settings.diagramEngine": "Motore dei diagrammi (blocchi Mermaid)",
   "settings.diagramEngine.hint": "Pele è piccolo e veloce e disegna con i colori del tema; se non riesce a disegnare un diagramma, subentra Mermaid.",
   "settings.diagramEngine.pele": "Pele (consigliato)",
