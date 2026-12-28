@@ -7,7 +7,7 @@ on:
       - personal
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -56,6 +56,7 @@ jobs:
             Copy-Item src-tauri/target/release/settings.example.toml dist-portable/settings.example.toml
           }
           Copy-Item lang/*.json dist-portable/lang/
+          Compress-Archive -Path dist-portable/* -DestinationPath Mowl-personal-windows-x64.zip -Force
 
       - name: Upload Mowl-personal-windows-x64 artifact
         uses: actions/upload-artifact@v4
@@ -63,3 +64,13 @@ jobs:
           name: Mowl-personal-windows-x64
           path: dist-portable/
           retention-days: 30
+
+      - name: Update personal-latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: personal-latest
+          target_commitish: personal
+          name: "Mowl 2.6.0 Personal (Windows x64)"
+          files: |
+            Mowl-personal-windows-x64.zip
+            dist-portable/Mowl.exe
