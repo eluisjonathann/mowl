@@ -196,6 +196,11 @@ function applyScrollFraction(frac: number): void {
   else requestAnimationFrame(run);
 }
 
+const FONT_SIZE_MIN = 8;
+const FONT_SIZE_MAX = 40;
+const DEFAULT_EDITOR_FONT_SIZE = 16;
+const DEFAULT_SOURCE_FONT_SIZE = 15;
+
 /** Push the appearance-related settings into CSS custom properties. */
 function applyAppearance(): void {
   const s = document.documentElement.style;
@@ -204,12 +209,34 @@ function applyAppearance(): void {
     if (v) s.setProperty(name, v);
     else s.removeProperty(name);
   };
-  s.setProperty("--editor-font-size", `${settings.editor_font_size || 16}px`);
-  s.setProperty("--source-font-size", `${settings.source_font_size || 15}px`);
+  s.setProperty("--editor-font-size", `${settings.editor_font_size || DEFAULT_EDITOR_FONT_SIZE}px`);
+  s.setProperty("--source-font-size", `${settings.source_font_size || DEFAULT_SOURCE_FONT_SIZE}px`);
   setOrClear("--editor-font", settings.editor_font);
   setOrClear("--source-font", settings.source_font);
   setOrClear("--accent", settings.accent);
   applyColumn();
+}
+
+function stepFontSize(delta: number): void {
+  const key = sourceMode ? "source_font_size" : "editor_font_size";
+  const fallback = sourceMode ? DEFAULT_SOURCE_FONT_SIZE : DEFAULT_EDITOR_FONT_SIZE;
+  const current = Number(settings[key]) || fallback;
+  const next = Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, current + delta));
+  if (next === current) return;
+  settings[key] = next;
+  applyAppearance();
+  settingsPanel.refresh();
+  persistSoon();
+}
+
+function resetFontSize(): void {
+  const key = sourceMode ? "source_font_size" : "editor_font_size";
+  const fallback = sourceMode ? DEFAULT_SOURCE_FONT_SIZE : DEFAULT_EDITOR_FONT_SIZE;
+  if ((Number(settings[key]) || fallback) === fallback) return;
+  settings[key] = fallback;
+  applyAppearance();
+  settingsPanel.refresh();
+  persistSoon();
 }
 
 const COL_MIN = 20;
@@ -1161,6 +1188,23 @@ function wireShortcuts(): void {
       }
 
       if (!mod) return;
+      if (!e.altKey) {
+        if (e.key === "+" || e.key === "=" || e.code === "Equal" || e.code === "NumpadAdd") {
+          e.preventDefault();
+          stepFontSize(1);
+          return;
+        }
+        if (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract") {
+          e.preventDefault();
+          stepFontSize(-1);
+          return;
+        }
+        if (e.code === "Numpad0" || (sourceMode && !e.shiftKey && e.key === "0")) {
+          e.preventDefault();
+          resetFontSize();
+          return;
+        }
+      }
       if (
         !e.shiftKey && !e.altKey &&
         e.key >= "0" && e.key <= "7" && e.key.length === 1
@@ -1175,6 +1219,18 @@ function wireShortcuts(): void {
       }
     },
     { capture: true },
+  );
+
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (settingsPanel.isOpen || !aboutEl.hidden || emojiPicker.isOpen) return;
+      e.preventDefault();
+      if (e.deltaY === 0) return;
+      stepFontSize(e.deltaY < 0 ? 1 : -1);
+    },
+    { passive: false },
   );
 }
 
