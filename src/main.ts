@@ -233,14 +233,41 @@ function applyAppearance(): void {
   applyColumn();
 }
 
-function stepFontSize(delta: number): void {
+function withScrollAnchor(anchorClientY: number | null, fn: () => void): void {
+  const scroller = sourceMode ? sourceEl : editorHost;
+  const rect = scroller.getBoundingClientRect();
+  const localY =
+    anchorClientY !== null
+      ? Math.max(8, Math.min(rect.height - 8, anchorClientY - rect.top))
+      : rect.height * 0.35;
+
+  if (!sourceMode) {
+    const probeX = rect.left + rect.width * 0.5;
+    const probeY = rect.top + localY;
+    const hit = document.elementFromPoint(probeX, probeY);
+    const block = hit?.closest<HTMLElement>("#editor .ProseMirror > *");
+    if (block) {
+      const beforeTop = block.getBoundingClientRect().top - rect.top;
+      fn();
+      const afterTop = block.getBoundingClientRect().top - rect.top;
+      scroller.scrollTop = Math.max(0, scroller.scrollTop + (afterTop - beforeTop));
+      return;
+    }
+  }
+
+  const ratio = (scroller.scrollTop + localY) / Math.max(1, scroller.scrollHeight);
+  fn();
+  scroller.scrollTop = Math.max(0, Math.round(ratio * scroller.scrollHeight - localY));
+}
+
+function stepFontSize(delta: number, anchorClientY: number | null = null): void {
   const key = sourceMode ? "source_font_size" : "editor_font_size";
   const fallback = sourceMode ? DEFAULT_SOURCE_FONT_SIZE : DEFAULT_EDITOR_FONT_SIZE;
   const current = Number(settings[key]) || fallback;
   const next = Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, current + delta));
   if (next === current) return;
   settings[key] = next;
-  applyAppearance();
+  withScrollAnchor(anchorClientY, () => applyAppearance());
   settingsPanel.refresh();
   persistSoon();
 }
@@ -250,7 +277,7 @@ function resetFontSize(): void {
   const fallback = sourceMode ? DEFAULT_SOURCE_FONT_SIZE : DEFAULT_EDITOR_FONT_SIZE;
   if ((Number(settings[key]) || fallback) === fallback) return;
   settings[key] = fallback;
-  applyAppearance();
+  withScrollAnchor(null, () => applyAppearance());
   settingsPanel.refresh();
   persistSoon();
 }
@@ -1432,7 +1459,7 @@ function wireShortcuts(): void {
       if (settingsPanel.isOpen || !aboutEl.hidden || emojiPicker.isOpen) return;
       e.preventDefault();
       if (e.deltaY === 0) return;
-      stepFontSize(e.deltaY < 0 ? 1 : -1);
+      stepFontSize(e.deltaY < 0 ? 1 : -1, e.clientY);
     },
     { passive: false },
   );
