@@ -1,0 +1,65 @@
+name: Build Personal Windows Portable
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - personal
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate languages & TypeScript
+        run: |
+          pnpm check-lang
+          pnpm build
+
+      - name: Run Rust tests
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Build portable Windows executable
+        run: pnpm tauri build --target x86_64-pc-windows-msvc --no-bundle
+
+      - name: Stage portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-portable/lang | Out-Null
+          Copy-Item src-tauri/target/x86_64-pc-windows-msvc/release/mowl.exe dist-portable/Mowl.exe
+          if (Test-Path src-tauri/target/release/settings.example.toml) {
+            Copy-Item src-tauri/target/release/settings.example.toml dist-portable/settings.example.toml
+          }
+          Copy-Item lang/*.json dist-portable/lang/
+
+      - name: Upload Mowl-personal-windows-x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mowl-personal-windows-x64
+          path: dist-portable/
+          retention-days: 30
