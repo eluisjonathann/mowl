@@ -222,6 +222,8 @@ export class SettingsPanel {
   #openWithRegistered = false;
   #openWithBusy = false;
   #openWithBtn: HTMLButtonElement | null = null;
+  #searchInput: HTMLInputElement | null = null;
+  #scrollTop = 0;
 
   /** Reports every user change. main.ts applies + persists. */
   onChange: (key: SettingKey, value: string | number | boolean) => void =
@@ -317,12 +319,25 @@ export class SettingsPanel {
       document.getElementById("app")?.classList.add("settings-open");
       this.#el.classList.add("open");
       this.#open = true;
-      this.#el.querySelector<HTMLElement>("select, input, button")?.focus();
+      this.#el.scrollTop = this.#scrollTop;
+      const target = this.#searchInput ?? this.#el.querySelector<HTMLElement>("select, input, button");
+      target?.focus({ preventScroll: true });
+      this.#el.scrollTop = this.#scrollTop;
     });
+  }
+
+  /** Clear the active search filter if any; returns true when it consumed Esc. */
+  clearSearch(): boolean {
+    if (!this.#searchInput || !this.#searchInput.value) return false;
+    this.#searchInput.value = "";
+    this.#applyFilter("");
+    this.#searchInput.focus({ preventScroll: true });
+    return true;
   }
 
   close(): void {
     if (!this.#open) return;
+    this.#scrollTop = this.#el.scrollTop;
     this.#capturingShortcut = null;
     this.#open = false;
     this.#el.classList.remove("open");
@@ -398,6 +413,18 @@ export class SettingsPanel {
     x.addEventListener("click", () => this.close());
     head.append(h, x);
     card.appendChild(head);
+
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "settings-search-wrap";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "settings-search";
+    search.placeholder = t("settings.search");
+    search.setAttribute("aria-label", t("settings.search"));
+    search.addEventListener("input", () => this.#applyFilter(search.value));
+    this.#searchInput = search;
+    searchWrap.appendChild(search);
+    card.appendChild(searchWrap);
 
     SECTIONS.forEach((section, index) => {
       const fs = document.createElement("fieldset");
@@ -592,6 +619,22 @@ export class SettingsPanel {
         chip.classList.toggle("active", selected);
         chip.setAttribute("aria-checked", String(selected));
       });
+    }
+  }
+
+  #applyFilter(rawQuery: string): void {
+    const q = rawQuery.trim().toLowerCase();
+    for (const fs of this.#el.querySelectorAll<HTMLFieldSetElement>("fieldset")) {
+      const legend = fs.querySelector("legend")?.textContent?.toLowerCase() ?? "";
+      const sectionMatch = !q || legend.includes(q);
+      let anyVisible = false;
+      for (const row of fs.querySelectorAll<HTMLElement>(".settings-row")) {
+        const text = row.textContent?.toLowerCase() ?? "";
+        const show = sectionMatch || text.includes(q);
+        row.hidden = !show;
+        if (show) anyVisible = true;
+      }
+      fs.hidden = !anyVisible;
     }
   }
 

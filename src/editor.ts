@@ -226,8 +226,8 @@ export class Editor {
     );
   }
 
-  focus(): void {
-    (this.host.querySelector(".ProseMirror") as HTMLElement | null)?.focus();
+  focus(preventScroll = false): void {
+    (this.host.querySelector(".ProseMirror") as HTMLElement | null)?.focus({ preventScroll });
   }
 
   /** Turn the block(s) touched by the selection into `id`'s type — the same

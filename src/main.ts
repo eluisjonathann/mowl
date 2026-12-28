@@ -606,7 +606,19 @@ settingsPanel.onReloadThemes = async () => {
   applyThemeSetting();
   updateThemeButton();
 };
-settingsPanel.onClose = () => (sourceMode ? sourceEl : editor).focus();
+settingsPanel.onClose = () => {
+  const saved = viewScrollTop();
+  if (sourceMode) {
+    sourceEl.focus({ preventScroll: true });
+    sourceEl.scrollTop = saved;
+  } else {
+    editor.focus(true);
+    editorHost.scrollTop = saved;
+    requestAnimationFrame(() => {
+      editorHost.scrollTop = saved;
+    });
+  }
+};
 
 sourceEl.addEventListener("input", () => {
   if (sourceMode) markDirtyFromView();
@@ -1345,7 +1357,7 @@ function wireShortcuts(): void {
       ) {
         if (settingsPanel.isOpen) {
           e.preventDefault();
-          settingsPanel.close();
+          if (!settingsPanel.clearSearch()) settingsPanel.close();
           return;
         }
         if (emojiPicker.isOpen) {
