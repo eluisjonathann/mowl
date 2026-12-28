@@ -5,8 +5,8 @@
   --bar-fg: #59636e;
   --border: #d1d9e0;
   --hover: #eaeef2;
-  --selection-bg: color-mix(in srgb, var(--accent, #4a7dff) 26%, transparent);
-  --selection-bg-inactive: color-mix(in srgb, var(--accent, #4a7dff) 16%, transparent);
+  --selection-bg: color-mix(in srgb, var(--accent, #4a7dff) 32%, transparent);
+  --selection-bg-inactive: color-mix(in srgb, var(--accent, #4a7dff) 20%, transparent);
   --selection-overlay-bg: var(--selection-bg);
   --editor-font-size: 16px;
   --source-font-size: 15px;
@@ -19,8 +19,8 @@
   --bar-fg: #9198a1;
   --border: #2f2f2f;
   --hover: #2a2a2a;
-  --selection-bg: color-mix(in srgb, var(--accent, #4a7dff) 38%, transparent);
-  --selection-bg-inactive: color-mix(in srgb, var(--accent, #4a7dff) 24%, transparent);
+  --selection-bg: color-mix(in srgb, var(--accent, #4a7dff) 44%, transparent);
+  --selection-bg-inactive: color-mix(in srgb, var(--accent, #4a7dff) 28%, transparent);
   --selection-overlay-bg: var(--selection-bg);
   color-scheme: dark;
 }
