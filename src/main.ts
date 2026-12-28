@@ -8,7 +8,7 @@ import { Editor } from "./editor";
 import { isBareMermaid, wrapBareMermaid, unwrapBareMermaid, setDiagramEngine, type DiagramEngine } from "./mermaid";
 import { TabBar, baseName, type Tab } from "./tabs";
 import { attachSourceHighlight } from "./source-highlight";
-import { attachSourceGutter } from "./source-gutter";
+import { attachSourceGutter, attachEditorGutter } from "./source-gutter";
 import {
   applyTheme,
   isColourTheme,
@@ -117,6 +117,7 @@ const sourceEl = document.getElementById("source") as HTMLTextAreaElement;
 const sourceWrap = document.getElementById("source-wrap") as HTMLElement;
 const sourceHl = attachSourceHighlight(sourceEl, document.getElementById("source-hl") as HTMLElement);
 const sourceGutter = attachSourceGutter(sourceWrap, sourceEl, document.getElementById("source-gutter") as HTMLElement);
+const editorGutter = attachEditorGutter(editorHost);
 const editor = new Editor(editorHost);
 const tabBar = new TabBar(document.getElementById("tabs") as HTMLElement);
 const findBar = new FindBar(editorHost);
@@ -153,9 +154,10 @@ function readView(): string {
   return sourceMode ? sourceEl.value : editor.getMarkdown();
 }
 
-function refreshSourceGutter(): void {
+function refreshSourceGutter(savedTick = false): void {
   const tab = tabBar.active;
   sourceGutter.refresh(tab?.original ?? "", tab?.saved ?? "");
+  editorGutter.refresh(tab?.id ?? "", savedTick);
 }
 
 /** Load `md` into the active view (and restore a scroll offset). */
@@ -171,6 +173,7 @@ function writeView(md: string, scrollTop = 0): void {
   editor.setContent(md);
   requestAnimationFrame(() => {
     editorHost.scrollTop = scrollTop;
+    refreshSourceGutter();
     switching = Math.max(0, switching - 1);
   });
 }
@@ -364,6 +367,7 @@ function markDirtyFromView(): void {
   tab.content = readView();
   tab.dirty = tab.content !== tab.saved;
   tabBar.refreshDirty();
+  refreshSourceGutter();
   updateTitle();
   // No persist here: editing text changes nothing in settings.toml.
 }
@@ -474,6 +478,7 @@ settingsPanel.onChange = (key: SettingKey, value) => {
       break;
     case "source_line_numbers":
       sourceGutter.setEnabled(settings.source_line_numbers);
+      editorGutter.setEnabled(settings.source_line_numbers);
       refreshSourceGutter();
       break;
     case "diagram_engine":
@@ -691,7 +696,7 @@ async function saveDoc(): Promise<boolean> {
   }
   tab.dirty = false;
   tabBar.refreshDirty();
-  refreshSourceGutter();
+  refreshSourceGutter(true);
   updateTitle();
   persistSoon();
   return true;
@@ -1436,6 +1441,7 @@ async function bootstrap(): Promise<void> {
   applyAppearance();
   sourceHl.setEnabled(settings.source_highlight ?? true);
   sourceGutter.setEnabled(settings.source_line_numbers ?? false);
+  editorGutter.setEnabled(settings.source_line_numbers ?? false);
   setDiagramEngine(settings.diagram_engine);
   const usesBuiltInTheme =
     settings.theme === "system" ||
@@ -1481,6 +1487,7 @@ async function bootstrap(): Promise<void> {
     sourceHl.setEnabled(settings.source_highlight);
     settings.source_line_numbers = ext.source_line_numbers ?? false;
     sourceGutter.setEnabled(settings.source_line_numbers);
+    editorGutter.setEnabled(settings.source_line_numbers);
     refreshSourceGutter();
     if (ext.diagram_engine !== settings.diagram_engine) {
       settings.diagram_engine = ext.diagram_engine;
