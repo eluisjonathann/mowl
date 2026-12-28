@@ -493,6 +493,8 @@ body {
 }
 #editor .milkdown .milkdown-code-block:focus-within .tools .tools-button-group > button {
   opacity: 1;
+}
+
 /* Optional active Markdown syntax markers (opt-in via settings.show_active_syntax). */
 #app.active-syntax #editor .mowl-syn-heading::before {
   content: attr(data-syn-prefix);
