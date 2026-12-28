@@ -136,6 +136,7 @@
   "settings.printPageNumbers": "Imprimer les numéros de page",
   "settings.openLastSession": "Rouvrir les onglets de la session précédente au démarrage",
   "settings.showPath": "Afficher le chemin complet du fichier dans la barre de titre",
+  "settings.showWidthSlider": "Afficher le curseur de largeur de lecture dans la barre",
   "settings.sourceHighlight": "Coloration syntaxique dans la vue source",
   "settings.sourceLineNumbers": "Afficher les numéros de ligne et les marqueurs de modification en mode source",
   "settings.diagramEngine": "Moteur de diagrammes (blocs Mermaid)",

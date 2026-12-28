@@ -136,6 +136,7 @@
   "settings.printPageNumbers": "Печатать номера страниц",
   "settings.openLastSession": "При запуске открывать вкладки предыдущего сеанса",
   "settings.showPath": "Показывать полный путь к файлу в заголовке окна",
+  "settings.showWidthSlider": "Показывать ползунок ширины чтения на панели",
   "settings.sourceHighlight": "Подсветка синтаксиса в виде исходного кода",
   "settings.sourceLineNumbers": "Показывать номера строк и метки изменений в режиме исходного кода",
   "settings.diagramEngine": "Движок диаграмм (блоки Mermaid)",

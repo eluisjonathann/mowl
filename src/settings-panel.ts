@@ -39,6 +39,7 @@ export interface PanelSettings {
   source_font_size: number;
   narrow_column: boolean;
   narrow_width: number;
+  show_width_slider: boolean;
   accent: string;
   auto_check_updates: boolean;
   shortcuts: ShortcutSettings;
@@ -112,6 +113,7 @@ const SECTIONS: Section[] = [
         ],
       },
       { key: "show_path", kind: "checkbox", label: "settings.showPath" },
+      { key: "show_width_slider", kind: "checkbox", label: "settings.showWidthSlider" },
       { key: "source_highlight", kind: "checkbox", label: "settings.sourceHighlight" },
       { key: "source_line_numbers", kind: "checkbox", label: "settings.sourceLineNumbers" },
       {

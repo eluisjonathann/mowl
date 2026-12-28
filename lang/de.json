@@ -136,6 +136,7 @@
   "settings.printPageNumbers": "Seitenzahlen drucken",
   "settings.openLastSession": "Tabs der letzten Sitzung beim Start wieder öffnen",
   "settings.showPath": "Vollständigen Dateipfad in der Titelleiste zeigen",
+  "settings.showWidthSlider": "Breitenregler für die Lesespalte in der Symbolleiste anzeigen",
   "settings.sourceHighlight": "Syntax-Highlighting in der Quellcode-Ansicht",
   "settings.sourceLineNumbers": "Zeilennummern und Änderungsmarkierungen in der Quellansicht anzeigen",
   "settings.diagramEngine": "Diagramm-Engine (Mermaid-Blöcke)",
