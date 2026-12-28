@@ -194,6 +194,7 @@ function applyScrollFraction(frac: number): void {
 
 const FONT_SIZE_MIN = 8;
 const FONT_SIZE_MAX = 40;
+const FONT_ZOOM_STEP = 2;
 const DEFAULT_EDITOR_FONT_SIZE = 16;
 const DEFAULT_SOURCE_FONT_SIZE = 15;
 
@@ -1219,12 +1220,12 @@ function wireShortcuts(): void {
       if (!e.altKey) {
         if (e.key === "+" || e.key === "=" || e.code === "Equal" || e.code === "NumpadAdd") {
           e.preventDefault();
-          stepFontSize(1);
+          stepFontSize(FONT_ZOOM_STEP);
           return;
         }
         if (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract") {
           e.preventDefault();
-          stepFontSize(-1);
+          stepFontSize(-FONT_ZOOM_STEP);
           return;
         }
         if (e.code === "Numpad0" || (sourceMode && !e.shiftKey && e.key === "0")) {
@@ -1256,7 +1257,7 @@ function wireShortcuts(): void {
       if (settingsPanel.isOpen || !aboutEl.hidden || emojiPicker.isOpen) return;
       e.preventDefault();
       if (e.deltaY === 0) return;
-      stepFontSize(e.deltaY < 0 ? 1 : -1, e.clientY);
+      stepFontSize(e.deltaY < 0 ? FONT_ZOOM_STEP : -FONT_ZOOM_STEP, e.clientY);
     },
     { passive: false },
   );
