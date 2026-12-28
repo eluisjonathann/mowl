@@ -610,17 +610,28 @@ settingsPanel.onReloadThemes = async () => {
   updateThemeButton();
 };
 settingsPanel.onClose = () => {
-  const saved = viewScrollTop();
+  const scroller = sourceMode ? sourceEl : editorHost;
+  const saved = scroller.scrollTop;
+  let userMoved = false;
+  const markMoved = () => { userMoved = true; };
+  scroller.addEventListener("wheel", markMoved, { once: true, passive: true });
+  scroller.addEventListener("pointerdown", markMoved, { once: true, passive: true });
+  const pin = () => {
+    if (!userMoved && scroller.scrollTop !== saved) scroller.scrollTop = saved;
+  };
   if (sourceMode) {
     sourceEl.focus({ preventScroll: true });
-    sourceEl.scrollTop = saved;
   } else {
     editor.focus(true);
-    editorHost.scrollTop = saved;
-    requestAnimationFrame(() => {
-      editorHost.scrollTop = saved;
-    });
   }
+  pin();
+  requestAnimationFrame(pin);
+  window.setTimeout(pin, 80);
+  window.setTimeout(() => {
+    pin();
+    scroller.removeEventListener("wheel", markMoved);
+    scroller.removeEventListener("pointerdown", markMoved);
+  }, 340);
 };
 
 sourceEl.addEventListener("input", () => {
