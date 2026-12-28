@@ -127,3 +127,107 @@ export function attachSourceGutter(
     },
   };
 }
+
+export interface EditorGutter {
+  /** Recompute block numbers & change markers in the WYSIWYG editor. */
+  refresh(tabId: string, savedTick?: boolean): void;
+  setEnabled(on: boolean): void;
+}
+
+/** Lightweight block-number + orange/green change-history gutter for the WYSIWYG editor.
+ *  Lives inside `#editor` as an `aria-hidden` overlay so it scrolls natively with the document. */
+export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
+  let enabled = false;
+  let activeTabId = "";
+  const originals = new Map<string, string[]>();
+  const savedMap = new Map<string, string[]>();
+
+  const gutter = document.createElement("div");
+  gutter.id = "editor-gutter";
+  gutter.setAttribute("aria-hidden", "true");
+  gutter.hidden = true;
+  editorHost.appendChild(gutter);
+
+  const readBlocks = (): { els: HTMLElement[]; texts: string[] } => {
+    const pm = editorHost.querySelector<HTMLElement>(".milkdown .ProseMirror");
+    if (!pm) return { els: [], texts: [] };
+    const els = Array.from(pm.children) as HTMLElement[];
+    return { els, texts: els.map((el) => el.textContent ?? "") };
+  };
+
+  let raf = 0;
+  const paint = () => {
+    raf = 0;
+    editorHost.classList.toggle("has-gutter", enabled);
+    gutter.hidden = !enabled;
+    if (!enabled) return;
+
+    const { els, texts } = readBlocks();
+    if (!els.length) {
+      gutter.replaceChildren();
+      return;
+    }
+
+    if (activeTabId && !originals.has(activeTabId)) {
+      originals.set(activeTabId, [...texts]);
+      savedMap.set(activeTabId, [...texts]);
+    }
+    const orig = originals.get(activeTabId) ?? texts;
+    const sav = savedMap.get(activeTabId) ?? texts;
+    const states = computeLineStates(texts, sav, orig);
+
+    const hostRect = editorHost.getBoundingClientRect();
+    const scrollTop = editorHost.scrollTop;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < els.length; i++) {
+      const r = els[i].getBoundingClientRect();
+      const top = Math.round(r.top - hostRect.top + scrollTop);
+      const height = Math.max(18, Math.round(r.height));
+      const row = document.createElement("div");
+      row.className =
+        states[i] === "modified"
+          ? "eg-line sg-modified"
+          : states[i] === "saved"
+            ? "eg-line sg-saved"
+            : "eg-line";
+      row.style.top = `${top}px`;
+      row.style.height = `${height}px`;
+      row.textContent = String(i + 1);
+      frag.appendChild(row);
+    }
+    gutter.style.height = `${editorHost.scrollHeight}px`;
+    gutter.replaceChildren(frag);
+  };
+
+  const schedulePaint = () => {
+    if (!enabled) return;
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(paint);
+  };
+
+  new ResizeObserver(() => {
+    if (enabled && !editorHost.hidden) schedulePaint();
+  }).observe(editorHost);
+
+  return {
+    refresh(tabId: string, savedTick = false) {
+      activeTabId = tabId;
+      if (savedTick && tabId) {
+        const { texts } = readBlocks();
+        if (!originals.has(tabId)) originals.set(tabId, [...texts]);
+        savedMap.set(tabId, [...texts]);
+      }
+      schedulePaint();
+    },
+    setEnabled(on: boolean) {
+      if (enabled === on) return;
+      enabled = on;
+      if (!on) {
+        editorHost.classList.remove("has-gutter");
+        gutter.hidden = true;
+      } else {
+        schedulePaint();
+      }
+    },
+  };
+}
