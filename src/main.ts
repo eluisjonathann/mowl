@@ -14,6 +14,7 @@ import {
   nextTheme,
   onSystemThemeChange,
   themeIconKey,
+  themeOption,
   type ThemePref,
 } from "./theme";
 import { FindBar, type FindStatus, type FindTarget } from "./find-bar";
@@ -53,6 +54,10 @@ interface Settings {
   /** UI language: "system" (OS locale) or the code of a language file, e.g. "en", "de". */
   language: LangPref;
   theme: ThemePref;
+  /** Colour theme used in light mode ("" = built-in Light, or a theme id from Themes). */
+  light_theme: string;
+  /** Colour theme used in dark mode ("" = built-in Dark, or a theme id from Themes). */
+  dark_theme: string;
   /** Default writing direction for new tabs; per-file direction lives on each tab. */
   direction: "ltr" | "rtl";
   spellcheck: boolean;
@@ -244,7 +249,7 @@ function toggleColumn(): void {
 
 /** Apply the theme setting (code blocks react live via `--tok-*` CSS variables). */
 function applyThemeSetting(): void {
-  applyTheme(settings.theme);
+  applyTheme(settings.theme, settings.light_theme, settings.dark_theme);
 }
 
 function applyDirection(dir: "ltr" | "rtl"): void {
@@ -437,6 +442,8 @@ settingsPanel.onChange = (key: SettingKey, value) => {
       applyLanguage(value as LangPref);
       break;
     case "theme":
+    case "light_theme":
+    case "dark_theme":
       applyThemeSetting();
       updateThemeButton();
       break;
@@ -504,6 +511,12 @@ settingsPanel.onOpenWithToggle = async () => {
 settingsPanel.onCheckUpdates = async () => {
   await updater.check(false);
   return updater.summary();
+};
+settingsPanel.onReloadThemes = async () => {
+  const list = await loadColourThemes();
+  settingsPanel.setThemes(list.map(themeOption));
+  applyThemeSetting();
+  updateThemeButton();
 };
 settingsPanel.onClose = () => (sourceMode ? sourceEl : editor).focus();
 
@@ -1408,16 +1421,20 @@ async function bootstrap(): Promise<void> {
   sourceHl.setEnabled(settings.source_highlight ?? true);
   setDiagramEngine(settings.diagram_engine);
   const usesBuiltInTheme =
-    settings.theme === "system" ||
-    settings.theme === "light" ||
-    settings.theme === "dark";
+    (settings.theme === "system" ||
+      settings.theme === "light" ||
+      settings.theme === "dark") &&
+    !settings.light_theme &&
+    !settings.dark_theme;
   if (!usesBuiltInTheme) {
-    settingsPanel.setThemes(await loadColourThemes());
+    settingsPanel.setThemes((await loadColourThemes()).map(themeOption));
   }
   applyThemeSetting();
   editor.setListMarker(settings.list_marker);
   tabBar.setAlwaysShow(settings.always_show_tabbar);
-  onSystemThemeChange(() => {});
+  onSystemThemeChange(() => {
+    updateThemeButton();
+  });
   // Mermaid diagrams are drawn in the colours of the theme they were created in: draw them again after a change
   let drawnTheme = document.documentElement.dataset.theme;
   new MutationObserver(() => {
@@ -1442,6 +1459,8 @@ async function bootstrap(): Promise<void> {
     const ext = e.payload;
     settings.language = ext.language ?? "system";
     settings.theme = ext.theme;
+    settings.light_theme = ext.light_theme ?? "";
+    settings.dark_theme = ext.dark_theme ?? "";
     settings.direction = ext.direction;
     settings.spellcheck = ext.spellcheck;
     settings.quit_on_escape = ext.quit_on_escape;
@@ -1470,7 +1489,7 @@ async function bootstrap(): Promise<void> {
     applyLanguage(settings.language); // no-op if unchanged
     applyAppearance();
     void loadColourThemes().then((list) => {
-      settingsPanel.setThemes(list);
+      settingsPanel.setThemes(list.map(themeOption));
       applyThemeSetting();
       updateThemeButton();
     });
@@ -1523,7 +1542,7 @@ async function bootstrap(): Promise<void> {
   if (payload.open_with && payload.open_line) await gotoSource(payload.open_line, payload.open_col);
 
   if (usesBuiltInTheme) {
-    void loadColourThemes().then((list) => settingsPanel.setThemes(list));
+    void loadColourThemes().then((list) => settingsPanel.setThemes(list.map(themeOption)));
   }
 
   // Further "open with" launches are routed here by the single-instance plugin.
