@@ -30,6 +30,68 @@ body {
 
 #app { display: flex; flex-direction: column; height: 100vh; }
 
+/* Optional classic menu bar (opt-in via settings.show_menubar). */
+#menubar {
+  flex: none;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#menubar[hidden] { display: none; }
+#menubar button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#menubar button:hover,
+#menubar button.open { background: var(--hover); }
+#menubar-dropdown {
+  position: fixed;
+  z-index: 60;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+#menubar-dropdown[hidden] { display: none; }
+#menubar-dropdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+}
+#menubar-dropdown button:hover { background: var(--hover); }
+#menubar-dropdown .mb-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
 #titlebar {
   flex: none;
   height: 40px;
