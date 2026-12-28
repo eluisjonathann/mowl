@@ -115,6 +115,8 @@ pub struct Settings {
     pub always_show_tabbar: bool,
     /// Use a more compact toolbar, tab strip and top document margin.
     pub compact_ui: bool,
+    /// Show a classic menu bar (File, Edit, View, Settings) above the toolbar.
+    pub show_menubar: bool,
     /// Print the page number ("1 / 5") at the bottom of every printed / PDF page.
     pub print_page_numbers: bool,
     /// WYSIWYG editor font family ("" = built-in default).
@@ -169,6 +171,7 @@ impl Default for Settings {
             open_last_session: true,
             always_show_tabbar: false,
             compact_ui: false,
+            show_menubar: false,
             print_page_numbers: true,
             editor_font: String::new(),
             editor_font_size: 16,

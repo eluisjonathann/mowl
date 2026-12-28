@@ -26,6 +26,7 @@ export interface PanelSettings {
   quit_on_last_tab: boolean;
   always_show_tabbar: boolean;
   compact_ui: boolean;
+  show_menubar: boolean;
   print_page_numbers: boolean;
   open_last_session: boolean;
   show_path: boolean;
@@ -137,6 +138,11 @@ const SECTIONS: Section[] = [
         key: "always_show_tabbar",
         kind: "checkbox",
         label: "settings.alwaysShowTabbar",
+      },
+      {
+        key: "show_menubar",
+        kind: "checkbox",
+        label: "settings.showMenubar",
       },
       {
         key: "print_page_numbers",
