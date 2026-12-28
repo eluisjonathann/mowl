@@ -64,24 +64,28 @@ export function attachSourceGutter(
     const lineHeight = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 15) * 1.7;
 
     let heights: number[] | null = null;
-    if (lines.length <= MAX_MEASURE_LINES && ta.offsetParent) {
-      measure.style.width = `${contentWidth}px`;
-      measure.style.font = cs.font;
-      measure.style.lineHeight = cs.lineHeight;
-      measure.style.tabSize = cs.tabSize;
-      const frag = document.createDocumentFragment();
-      for (const line of lines) {
-        const row = document.createElement("div");
-        row.textContent = line || " ";
-        frag.appendChild(row);
+    if (lines.length <= MAX_MEASURE_LINES) {
+      if (!ta.offsetParent || ta.clientWidth === 0) {
+        requestAnimationFrame(paint);
+      } else {
+        measure.style.width = `${contentWidth}px`;
+        measure.style.font = cs.font;
+        measure.style.lineHeight = cs.lineHeight;
+        measure.style.tabSize = cs.tabSize;
+        const frag = document.createDocumentFragment();
+        for (const line of lines) {
+          const row = document.createElement("div");
+          row.textContent = line || " ";
+          frag.appendChild(row);
+        }
+        measure.replaceChildren(frag);
+        heights = new Array(lines.length);
+        const children = measure.children;
+        for (let i = 0; i < children.length; i++) {
+          heights[i] = Math.max(lineHeight, (children[i] as HTMLElement).offsetHeight);
+        }
+        measure.replaceChildren();
       }
-      measure.replaceChildren(frag);
-      heights = new Array(lines.length);
-      const children = measure.children;
-      for (let i = 0; i < children.length; i++) {
-        heights[i] = Math.max(lineHeight, (children[i] as HTMLElement).offsetHeight);
-      }
-      measure.replaceChildren();
     }
 
     const frag = document.createDocumentFragment();
