@@ -145,7 +145,7 @@
   "settings.showPath": "نمایش مسیر کامل فایل در نوار عنوان",
   "settings.showWidthSlider": "نمایش نوار عرض ستون خواندن در نوار ابزار",
   "settings.sourceHighlight": "رنگی‌سازی نحو در نمای منبع",
-  "settings.sourceLineNumbers": "نمایش شماره خطوط و نشانگر تغییرات در نمای منبع",
+  "settings.sourceLineNumbers": "نمایش شماره خطوط و نشانگر تغییرات در ویرایشگر و نمای منبع",
   "settings.showActiveSyntax": "نمایش نشانگرهای Markdown روی عنوان یا قالب‌بندی فعال",
   "settings.diagramEngine": "موتور نمودار (بلوک‌های Mermaid)",
   "settings.diagramEngine.hint": "Pele کوچک و سریع است و با رنگ‌های پوسته می‌کشد؛ اگر نتواند نموداری را بکشد، Mermaid جایگزین می‌شود.",

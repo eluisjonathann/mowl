@@ -387,10 +387,12 @@ body {
 }
 #editor-gutter .eg-line.sg-modified {
   border-inline-end-color: #e67e22;
+  color: var(--fg);
   opacity: 1;
 }
 #editor-gutter .eg-line.sg-saved {
   border-inline-end-color: #2da44e;
+  color: var(--fg);
   opacity: 1;
 }
 :root[data-theme="dark"] #editor-gutter .eg-line.sg-modified {
@@ -398,9 +400,6 @@ body {
 }
 :root[data-theme="dark"] #editor-gutter .eg-line.sg-saved {
   border-inline-end-color: #3fb950;
-}
-#editor.has-gutter .milkdown .ProseMirror {
-  padding-inline-start: max(56px, 50% - var(--column-em, 38) * 0.5em + 24px);
 }
 #editor .milkdown {
   height: 100%;
@@ -768,6 +767,13 @@ body {
 #app.narrow #editor .milkdown .ProseMirror {
   padding-left: max(24px, calc((100% - var(--column-em, 38) * var(--editor-font-size, 16px)) / 2));
   padding-right: max(24px, calc((100% - var(--column-em, 38) * var(--editor-font-size, 16px)) / 2));
+}
+/* Keep the editor gutter and Crepe's block handle clear of the document text (LTR and RTL). */
+#editor.has-gutter .milkdown .ProseMirror {
+  padding-inline-start: 120px;
+}
+#app.narrow #editor.has-gutter .milkdown .ProseMirror {
+  padding-inline-start: max(84px, calc((100% - var(--column-em, 38) * var(--editor-font-size, 16px)) / 2));
 }
 
 /* Raw HTML rendered as real content (see html-markdown.ts). Anything not

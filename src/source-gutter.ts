@@ -13,15 +13,70 @@ export interface SourceGutter {
 
 type LineState = "clean" | "modified" | "saved";
 
-/** Compute a simple per-line change status against the last saved and initial snapshots. */
+/** Mark lines/blocks in `current` that differ from `reference` using
+ *  prefix/suffix trimming plus a bounded LCS so insertions don't paint the
+ *  entire rest of the document as modified. */
+function markDiff(current: string[], reference: string[]): boolean[] {
+  const flags = new Array<boolean>(current.length).fill(false);
+  let start = 0;
+  const minLen = Math.min(current.length, reference.length);
+  while (start < minLen && current[start] === reference[start]) start++;
+
+  let curEnd = current.length - 1;
+  let refEnd = reference.length - 1;
+  while (curEnd >= start && refEnd >= start && current[curEnd] === reference[refEnd]) {
+    curEnd--;
+    refEnd--;
+  }
+
+  const m = curEnd - start + 1;
+  const n = refEnd - start + 1;
+  if (m <= 0) return flags;
+  if (n <= 0 || m * n > 200_000) {
+    for (let i = start; i <= curEnd; i++) flags[i] = true;
+    return flags;
+  }
+
+  const width = n + 1;
+  const dp = new Uint16Array((m + 1) * width);
+  for (let i = m - 1; i >= 0; i--) {
+    const a = current[start + i];
+    const row = i * width;
+    const nextRow = (i + 1) * width;
+    for (let j = n - 1; j >= 0; j--) {
+      if (a === reference[start + j]) dp[row + j] = dp[nextRow + j + 1] + 1;
+      else dp[row + j] = dp[nextRow + j] >= dp[row + j + 1] ? dp[nextRow + j] : dp[row + j + 1];
+    }
+  }
+
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (current[start + i] === reference[start + j]) {
+      i++;
+      j++;
+    } else if (dp[(i + 1) * width + j] >= dp[i * width + j + 1]) {
+      flags[start + i] = true;
+      i++;
+    } else {
+      j++;
+    }
+  }
+  while (i < m) {
+    flags[start + i] = true;
+    i++;
+  }
+  return flags;
+}
+
+/** Compute per-line/block change status against the last saved and initial snapshots. */
 function computeLineStates(current: string[], saved: string[], original: string[]): LineState[] {
+  const modified = markDiff(current, saved);
+  const savedChanged = markDiff(current, original);
   const states: LineState[] = new Array(current.length);
   for (let i = 0; i < current.length; i++) {
-    const cur = current[i];
-    const sav = i < saved.length ? saved[i] : undefined;
-    const orig = i < original.length ? original[i] : undefined;
-    if (cur !== sav) states[i] = "modified";
-    else if (sav !== orig) states[i] = "saved";
+    if (modified[i]) states[i] = "modified";
+    else if (savedChanged[i]) states[i] = "saved";
     else states[i] = "clean";
   }
   return states;
@@ -135,10 +190,12 @@ export interface EditorGutter {
 }
 
 /** Lightweight block-number + orange/green change-history gutter for the WYSIWYG editor.
- *  Lives inside `#editor` as an `aria-hidden` overlay so it scrolls natively with the document. */
+ *  Lives inside `#editor` as an `aria-hidden` overlay so it scrolls natively with the document.
+ *  Re-attaches itself whenever `editor.init()` / `editor.reload()` clears `#editor`. */
 export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
   let enabled = false;
   let activeTabId = "";
+  let observedPm: HTMLElement | null = null;
   const originals = new Map<string, string[]>();
   const savedMap = new Map<string, string[]>();
 
@@ -148,23 +205,87 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
   gutter.hidden = true;
   editorHost.appendChild(gutter);
 
-  const readBlocks = (): { els: HTMLElement[]; texts: string[] } => {
+  const ensureAttached = () => {
+    if (gutter.parentElement !== editorHost) {
+      editorHost.appendChild(gutter);
+    }
+  };
+
+  const collectBlocks = (pm: HTMLElement): { els: HTMLElement[]; texts: string[]; nestedStarts: (HTMLElement | null)[] } => {
+    const els: HTMLElement[] = [];
+    const texts: string[] = [];
+    const nestedStarts: (HTMLElement | null)[] = [];
+    const walk = (container: HTMLElement) => {
+      for (const child of Array.from(container.children)) {
+        const el = child as HTMLElement;
+        const tag = el.tagName;
+        if (tag === "UL" || tag === "OL") {
+          walk(el);
+        } else if (tag === "LI") {
+          let own = "";
+          let firstNested: HTMLElement | null = null;
+          for (const node of Array.from(el.childNodes)) {
+            if (node.nodeType === 1) {
+              const childEl = node as HTMLElement;
+              if (childEl.tagName === "UL" || childEl.tagName === "OL") {
+                if (!firstNested) firstNested = childEl;
+                continue;
+              }
+            }
+            own += node.textContent ?? "";
+          }
+          els.push(el);
+          texts.push(own);
+          nestedStarts.push(firstNested);
+          for (const sub of Array.from(el.children)) {
+            const subEl = sub as HTMLElement;
+            if (subEl.tagName === "UL" || subEl.tagName === "OL") walk(subEl);
+          }
+        } else {
+          els.push(el);
+          texts.push(el.textContent ?? "");
+          nestedStarts.push(null);
+        }
+      }
+    };
+    walk(pm);
+    return { els, texts, nestedStarts };
+  };
+
+  const readBlocks = () => {
     const pm = editorHost.querySelector<HTMLElement>(".milkdown .ProseMirror");
-    if (!pm) return { els: [], texts: [] };
-    const els = Array.from(pm.children) as HTMLElement[];
-    return { els, texts: els.map((el) => el.textContent ?? "") };
+    if (!pm) return { pm: null, els: [] as HTMLElement[], texts: [] as string[], nestedStarts: [] as (HTMLElement | null)[] };
+    return { pm, ...collectBlocks(pm) };
+  };
+
+  const resizeObserver = new ResizeObserver(() => {
+    if (enabled && !editorHost.hidden) schedulePaint();
+  });
+  resizeObserver.observe(editorHost);
+
+  const syncObservedPm = (pm: HTMLElement | null) => {
+    if (pm === observedPm) return;
+    if (observedPm) resizeObserver.unobserve(observedPm);
+    observedPm = pm;
+    if (pm) resizeObserver.observe(pm);
   };
 
   let raf = 0;
   const paint = () => {
     raf = 0;
+    ensureAttached();
     editorHost.classList.toggle("has-gutter", enabled);
     gutter.hidden = !enabled;
-    if (!enabled) return;
+    if (!enabled) {
+      gutter.style.height = "";
+      return;
+    }
 
-    const { els, texts } = readBlocks();
-    if (!els.length) {
+    const { pm, els, texts, nestedStarts } = readBlocks();
+    syncObservedPm(pm);
+    if (!els.length || els.length > MAX_GUTTER_LINES) {
       gutter.replaceChildren();
+      gutter.style.height = "";
       return;
     }
 
@@ -178,11 +299,15 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
 
     const hostRect = editorHost.getBoundingClientRect();
     const scrollTop = editorHost.scrollTop;
+    let maxBottom = editorHost.clientHeight;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < els.length; i++) {
       const r = els[i].getBoundingClientRect();
       const top = Math.round(r.top - hostRect.top + scrollTop);
-      const height = Math.max(18, Math.round(r.height));
+      const nested = nestedStarts[i];
+      const rawHeight = nested ? nested.getBoundingClientRect().top - r.top : r.height;
+      const height = Math.max(18, Math.round(rawHeight));
+      if (top + height > maxBottom) maxBottom = top + height;
       const row = document.createElement("div");
       row.className =
         states[i] === "modified"
@@ -195,7 +320,7 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
       row.textContent = String(i + 1);
       frag.appendChild(row);
     }
-    gutter.style.height = `${editorHost.scrollHeight}px`;
+    gutter.style.height = `${maxBottom + 32}px`;
     gutter.replaceChildren(frag);
   };
 
@@ -205,17 +330,38 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
     raf = requestAnimationFrame(paint);
   };
 
-  new ResizeObserver(() => {
-    if (enabled && !editorHost.hidden) schedulePaint();
-  }).observe(editorHost);
+  editorHost.addEventListener("input", schedulePaint, { passive: true });
+
+  // `editor.init()` and `editor.reload()` call `editorHost.replaceChildren()`,
+  // which detaches `#editor-gutter`. Re-attach and repaint once the new DOM lands.
+  new MutationObserver((mutations) => {
+    if (!enabled) return;
+    let relevant = false;
+    for (const m of mutations) {
+      if (m.removedNodes.length > 0) {
+        relevant = true;
+        break;
+      }
+      for (const n of Array.from(m.addedNodes)) {
+        if (n !== gutter) {
+          relevant = true;
+          break;
+        }
+      }
+      if (relevant) break;
+    }
+    if (relevant) schedulePaint();
+  }).observe(editorHost, { childList: true });
 
   return {
     refresh(tabId: string, savedTick = false) {
       activeTabId = tabId;
       if (savedTick && tabId) {
         const { texts } = readBlocks();
-        if (!originals.has(tabId)) originals.set(tabId, [...texts]);
-        savedMap.set(tabId, [...texts]);
+        if (texts.length) {
+          if (!originals.has(tabId)) originals.set(tabId, [...texts]);
+          savedMap.set(tabId, [...texts]);
+        }
       }
       schedulePaint();
     },
@@ -225,7 +371,9 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
       if (!on) {
         editorHost.classList.remove("has-gutter");
         gutter.hidden = true;
+        gutter.style.height = "";
       } else {
+        ensureAttached();
         schedulePaint();
       }
     },

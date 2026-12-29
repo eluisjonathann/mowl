@@ -145,7 +145,7 @@
   "settings.showPath": "إظهار المسار الكامل للملف في شريط العنوان",
   "settings.showWidthSlider": "إظهار شريط عرض عمود القراءة في شريط الأدوات",
   "settings.sourceHighlight": "تلوين الصياغة في عرض المصدر",
-  "settings.sourceLineNumbers": "إظهار أرقام الأسطر وعلامات التغيير في عرض المصدر",
+  "settings.sourceLineNumbers": "إظهار أرقام الأسطر وعلامات التغيير في المحرر وعرض المصدر",
   "settings.showActiveSyntax": "إظهار تلميحات صياغة Markdown على العنوان أو التنسيق النشط",
   "settings.diagramEngine": "محرك المخططات (كتل Mermaid)",
   "settings.diagramEngine.hint": "Pele صغير وسريع ويرسم بألوان السمة؛ وإذا تعذّر عليه رسم مخطط يتولى Mermaid ذلك.",
