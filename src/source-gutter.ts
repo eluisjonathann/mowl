@@ -189,12 +189,18 @@ export interface EditorGutter {
   setEnabled(on: boolean): void;
 }
 
+export interface EditorGutterBlock {
+  el: HTMLElement;
+  key: string;
+  nestedStart: HTMLElement | null;
+}
+
 /** Lightweight block-number + orange/green change-history gutter for the WYSIWYG editor.
  *  Lives inside `#editor` as an `aria-hidden` overlay so it scrolls natively with the document.
  *  Re-attaches itself whenever `editor.init()` / `editor.reload()` clears `#editor`. */
 export function attachEditorGutter(
   editorHost: HTMLElement,
-  getBlockKeys?: () => string[],
+  getBlocks?: () => EditorGutterBlock[],
 ): EditorGutter {
   let enabled = false;
   let activeTabId = "";
@@ -280,12 +286,16 @@ export function attachEditorGutter(
   const readBlocks = () => {
     const pm = editorHost.querySelector<HTMLElement>(".milkdown .ProseMirror");
     if (!pm) return { pm: null, els: [] as HTMLElement[], texts: [] as string[], nestedStarts: [] as (HTMLElement | null)[] };
-    const dom = collectBlocks(pm);
-    const docKeys = getBlockKeys?.();
-    if (docKeys && docKeys.length === dom.els.length) {
-      return { pm, els: dom.els, texts: docKeys, nestedStarts: dom.nestedStarts };
+    const docBlocks = getBlocks?.();
+    if (docBlocks && docBlocks.length > 0) {
+      return {
+        pm,
+        els: docBlocks.map((b) => b.el),
+        texts: docBlocks.map((b) => b.key),
+        nestedStarts: docBlocks.map((b) => b.nestedStart),
+      };
     }
-    return { pm, ...dom };
+    return { pm, ...collectBlocks(pm) };
   };
 
   const resizeObserver = new ResizeObserver(() => {
