@@ -127,7 +127,7 @@ const sourceWrap = document.getElementById("source-wrap") as HTMLElement;
 const sourceHl = attachSourceHighlight(sourceEl, document.getElementById("source-hl") as HTMLElement);
 const sourceGutter = attachSourceGutter(sourceWrap, sourceEl, document.getElementById("source-gutter") as HTMLElement);
 const editor = new Editor(editorHost);
-const editorGutter = attachEditorGutter(editorHost, () => editor.getBlockKeys());
+const editorGutter = attachEditorGutter(editorHost, () => editor.getBlocks());
 const tabBar = new TabBar(document.getElementById("tabs") as HTMLElement);
 const findBar = new FindBar(editorHost);
 const emojiPicker = new EmojiPicker();
