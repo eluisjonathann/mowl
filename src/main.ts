@@ -1127,6 +1127,20 @@ function wireShortcuts(): void {
         if (e.key === "Escape") {
           e.preventDefault();
           finishSaveDialog("cancel");
+          return;
+        }
+        const buttons = [saveDialogSaveBtn, saveDialogDiscardBtn, saveDialogCancelBtn];
+        const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const rtl = getComputedStyle(saveDialogEl).direction === "rtl";
+        let next = -1;
+        if (e.key === "ArrowRight") next = ((idx < 0 ? 0 : idx) + (rtl ? -1 : 1) + buttons.length) % buttons.length;
+        else if (e.key === "ArrowLeft") next = ((idx < 0 ? 0 : idx) + (rtl ? 1 : -1) + buttons.length) % buttons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = buttons.length - 1;
+        else if (e.key === "Tab") next = ((idx < 0 ? 0 : idx) + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+        if (next >= 0) {
+          e.preventDefault();
+          buttons[next].focus();
         }
         return;
       }
