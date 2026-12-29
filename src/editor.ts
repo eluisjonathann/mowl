@@ -222,6 +222,43 @@ export class Editor {
     return (this.crepe?.getMarkdown() ?? "").replace(/\n{2,}$/, "\n");
   }
 
+  /** Stable per-block diff keys straight from ProseMirror's document tree,
+   *  matching the WYSIWYG gutter's block flattening (top-level nodes + list
+   *  items). Immune to dynamic DOM chrome (CodeMirror widgets, line numbers,
+   *  Copy button, Mermaid SVG, KaTeX MathML, placeholders). */
+  getBlockKeys(): string[] {
+    const view = this.view();
+    if (!view) return [];
+    const keys: string[] = [];
+    const walk = (parent: { forEach: (cb: (node: any) => void) => void }) => {
+      parent.forEach((node) => {
+        const name: string = node.type.name;
+        if (name === "bullet_list" || name === "ordered_list") {
+          walk(node);
+        } else if (name === "list_item") {
+          let own = "";
+          const nested: any[] = [];
+          node.forEach((child: any) => {
+            if (child.type.name === "bullet_list" || child.type.name === "ordered_list") {
+              nested.push(child);
+            } else {
+              own += child.textContent;
+            }
+          });
+          keys.push(`list_item\u0000${node.attrs?.checked ?? ""}\u0000${own}`);
+          for (const sub of nested) walk(sub);
+        } else {
+          const lang = typeof node.attrs?.language === "string" ? node.attrs.language : "";
+          const src = typeof node.attrs?.src === "string" ? node.attrs.src : "";
+          const level = typeof node.attrs?.level === "number" ? String(node.attrs.level) : "";
+          keys.push(`${name}\u0000${level}:${lang}:${src}\u0000${node.textContent}`);
+        }
+      });
+    };
+    walk(view.state.doc);
+    return keys;
+  }
+
   setSpellcheck(on: boolean): void {
     this.host
       .querySelector(".ProseMirror")

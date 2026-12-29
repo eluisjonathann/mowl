@@ -192,7 +192,10 @@ export interface EditorGutter {
 /** Lightweight block-number + orange/green change-history gutter for the WYSIWYG editor.
  *  Lives inside `#editor` as an `aria-hidden` overlay so it scrolls natively with the document.
  *  Re-attaches itself whenever `editor.init()` / `editor.reload()` clears `#editor`. */
-export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
+export function attachEditorGutter(
+  editorHost: HTMLElement,
+  getBlockKeys?: () => string[],
+): EditorGutter {
   let enabled = false;
   let activeTabId = "";
   let observedPm: HTMLElement | null = null;
@@ -211,6 +214,27 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
     }
   };
 
+  const isIgnorableChild = (el: HTMLElement): boolean => {
+    const tag = el.tagName;
+    return (
+      tag === "BR" ||
+      el.hidden ||
+      el.style.display === "none" ||
+      el.classList.contains("ProseMirror-widget") ||
+      el.classList.contains("ProseMirror-gapcursor") ||
+      el.classList.contains("ProseMirror-separator")
+    );
+  };
+
+  const fallbackKey = (el: HTMLElement): string => {
+    const tag = el.tagName;
+    if (el.classList.contains("milkdown-code-block")) {
+      const code = el.querySelector<HTMLElement>(".cm-content");
+      return `CODE\u0000${code?.textContent ?? ""}`;
+    }
+    return `${tag}\u0000${el.textContent ?? ""}`;
+  };
+
   const collectBlocks = (pm: HTMLElement): { els: HTMLElement[]; texts: string[]; nestedStarts: (HTMLElement | null)[] } => {
     const els: HTMLElement[] = [];
     const texts: string[] = [];
@@ -218,6 +242,7 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
     const walk = (container: HTMLElement) => {
       for (const child of Array.from(container.children)) {
         const el = child as HTMLElement;
+        if (isIgnorableChild(el)) continue;
         const tag = el.tagName;
         if (tag === "UL" || tag === "OL") {
           walk(el);
@@ -235,7 +260,7 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
             own += node.textContent ?? "";
           }
           els.push(el);
-          texts.push(own);
+          texts.push(`LI\u0000${own}`);
           nestedStarts.push(firstNested);
           for (const sub of Array.from(el.children)) {
             const subEl = sub as HTMLElement;
@@ -243,7 +268,7 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
           }
         } else {
           els.push(el);
-          texts.push(el.textContent ?? "");
+          texts.push(fallbackKey(el));
           nestedStarts.push(null);
         }
       }
@@ -255,7 +280,12 @@ export function attachEditorGutter(editorHost: HTMLElement): EditorGutter {
   const readBlocks = () => {
     const pm = editorHost.querySelector<HTMLElement>(".milkdown .ProseMirror");
     if (!pm) return { pm: null, els: [] as HTMLElement[], texts: [] as string[], nestedStarts: [] as (HTMLElement | null)[] };
-    return { pm, ...collectBlocks(pm) };
+    const dom = collectBlocks(pm);
+    const docKeys = getBlockKeys?.();
+    if (docKeys && docKeys.length === dom.els.length) {
+      return { pm, els: dom.els, texts: docKeys, nestedStarts: dom.nestedStarts };
+    }
+    return { pm, ...dom };
   };
 
   const resizeObserver = new ResizeObserver(() => {
